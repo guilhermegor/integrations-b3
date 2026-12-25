@@ -11,12 +11,13 @@ References
 from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from decimal import Decimal
-from typing import cast
+from typing import TypeVar, cast, get_type_hints
 
 from integrations_b3._internal.utils.http_client import request_json
 from integrations_b3._internal.utils.typing import TypeChecker, type_checker
+from integrations_b3._internal.utils.typing.validate import validate_type
 from integrations_b3.errors import RequestError, SimulationError
 
 
@@ -24,6 +25,8 @@ MAX_POSITIONS = 20
 _STR_BASE_URL = "https://simulador.b3.com.br/api/cors-app/web/V1.0"
 _FLOAT_TIMEOUT = 30.0
 _INT_STATUS_OK = 0
+_STR_REFUSED = "calculation refused"
+_T = TypeVar("_T")
 
 
 @dataclass(frozen=True)
@@ -91,6 +94,16 @@ class RiskPosition(metaclass=TypeChecker):
     long_price: Decimal = Decimal(0)
     short_price: Decimal = Decimal(0)
 
+    def __post_init__(self) -> None:
+        """Refuse a field of another type, which the generated constructor would accept."""
+        dict_hints = get_type_hints(type(self))
+        for cls_field in fields(self):
+            validate_type(
+                getattr(self, cls_field.name),
+                expected_type=dict_hints[cls_field.name],
+                param_name=cls_field.name,
+            )
+
 
 @dataclass(frozen=True)
 class MarginResult(metaclass=TypeChecker):
@@ -140,14 +153,11 @@ def fetch_reference_data(*, timeout: float = _FLOAT_TIMEOUT) -> ReferenceData:
         request_json("GET", str_url=f"{_STR_BASE_URL}/ReferenceData", float_timeout=timeout),
         str_name="ReferenceData",
     )
-    try:
-        return ReferenceData(
-            token=cast("str", dict_data["referenceDataToken"]),
-            liquidity_resource_limit=Decimal(str(dict_data["liquidityResourceLimit"])),
-            groups=tuple(_read_groups(dict_data["SecurityGroupList"])),
-        )
-    except (KeyError, TypeError, ArithmeticError) as err:
-        raise RequestError(f"ReferenceData: unexpected answer ({err!r})") from None
+    return ReferenceData(
+        token=_field(dict_data, str_name="referenceDataToken", cls_type=str),
+        liquidity_resource_limit=_amount(dict_data, str_name="liquidityResourceLimit"),
+        groups=tuple(_read_groups(_field(dict_data, str_name="SecurityGroupList", cls_type=list))),
+    )
 
 
 @type_checker
@@ -256,12 +266,12 @@ def _section(obj_answer: object, *, str_name: str) -> Mapping[str, object]:
 
 
 @type_checker
-def _read_groups(obj_groups: object) -> Iterator[SymbolGroup]:
+def _read_groups(list_groups: list[object]) -> Iterator[SymbolGroup]:
     """Yield the accepted symbols, one group at a time.
 
     Parameters
     ----------
-    obj_groups : object
+    list_groups : list[object]
         The list the simulator sent.
 
     Yields
@@ -269,11 +279,13 @@ def _read_groups(obj_groups: object) -> Iterator[SymbolGroup]:
     SymbolGroup
         One group.
     """
-    for dict_group in cast("list[dict[str, object]]", obj_groups):
+    for obj_group in list_groups:
+        dict_group = _typed(obj_group, cls_type=dict, str_name="SecurityGroupList")
+        list_symbols = _field(dict_group, str_name="symbolList", cls_type=list)
         yield SymbolGroup(
-            position_type=cast("int", dict_group["positionTypeCode"]),
-            security_type=cast("int", dict_group["securityTypeCode"]),
-            symbols=tuple(cast("list[str]", dict_group["symbolList"])),
+            position_type=_field(dict_group, str_name="positionTypeCode", cls_type=int),
+            security_type=_field(dict_group, str_name="securityTypeCode", cls_type=int),
+            symbols=tuple(_typed(s, cls_type=str, str_name="symbolList") for s in list_symbols),
         )
 
 
@@ -316,21 +328,85 @@ def _margin(dict_risk: Mapping[str, object]) -> MarginResult:
     MarginResult
         The margin.
 
+    """
+    return MarginResult(
+        risk_without_collateral=_amount(dict_risk, str_name="riskWithoutCollateral"),
+        total_collateral_value=_amount(dict_risk, str_name="totalCollateralValue"),
+        total_deficit_surplus=_amount(dict_risk, str_name="totalDeficitSurplus"),
+        liquidity_resource=_amount(dict_risk, str_name="liquidityResource"),
+        scenario_id=_field(dict_risk, str_name="scenarioId", cls_type=int),
+    )
+
+
+@type_checker
+def _typed(obj_value: object, *, cls_type: type[_T], str_name: str) -> _T:
+    """Return a value of the answer, refused when its type is another one.
+
+    Parameters
+    ----------
+    obj_value : object
+        The value.
+    cls_type : type[_T]
+        The exact type it must have, so that ``True`` is not an ``int``.
+    str_name : str
+        Its name, for the message.
+
+    Returns
+    -------
+    _T
+        The same value.
+
     Raises
     ------
     RequestError
-        If an amount is missing or is not a number.
+        If the type is another one.
     """
-    try:
-        return MarginResult(
-            risk_without_collateral=Decimal(str(dict_risk["riskWithoutCollateral"])),
-            total_collateral_value=Decimal(str(dict_risk["totalCollateralValue"])),
-            total_deficit_surplus=Decimal(str(dict_risk["totalDeficitSurplus"])),
-            liquidity_resource=Decimal(str(dict_risk["liquidityResource"])),
-            scenario_id=cast("int", dict_risk["scenarioId"]),
-        )
-    except (KeyError, TypeError, ArithmeticError) as err:
-        raise RequestError(f"Risk: unexpected answer ({err!r})") from None
+    if type(obj_value) is not cls_type:
+        raise RequestError(f"{str_name}: unexpected value in the simulator's answer")
+    return obj_value
+
+
+@type_checker
+def _field(dict_section: Mapping[str, object], *, str_name: str, cls_type: type[_T]) -> _T:
+    """Return one field of the answer, refused when it is missing or has another type.
+
+    Parameters
+    ----------
+    dict_section : Mapping[str, object]
+        The object that has the field.
+    str_name : str
+        Name of the field.
+    cls_type : type[_T]
+        The exact type it must have.
+
+    Returns
+    -------
+    _T
+        The value.
+    """
+    return _typed(dict_section.get(str_name), cls_type=cls_type, str_name=str_name)
+
+
+@type_checker
+def _amount(dict_section: Mapping[str, object], *, str_name: str) -> Decimal:
+    """Return one amount of the answer, which the JSON may bring without decimals.
+
+    Parameters
+    ----------
+    dict_section : Mapping[str, object]
+        The object that has the amount.
+    str_name : str
+        Name of the field.
+
+    Returns
+    -------
+    Decimal
+        The exact amount.
+    """
+    obj_value = dict_section.get(str_name)
+    if type(obj_value) is int:
+        return Decimal(obj_value)
+    return _typed(obj_value, cls_type=Decimal, str_name=str_name)
 
 
 @type_checker
@@ -347,5 +423,10 @@ def _refusal(dict_answer: Mapping[str, object]) -> str:
     str
         The messages, or a generic one when B3 sent none.
     """
-    list_status = cast("list[dict[str, str]]", dict_answer.get("BusinessStatusList") or [])
-    return "; ".join(d.get("description", "") for d in list_status) or "calculation refused"
+    str_name = "BusinessStatusList"
+    list_status = _typed(dict_answer.get(str_name) or [], cls_type=list, str_name=str_name)
+    list_dicts = [_typed(d, cls_type=dict, str_name=str_name) for d in list_status]
+    return (
+        "; ".join(_field(d, str_name="description", cls_type=str) for d in list_dicts)
+        or _STR_REFUSED
+    )

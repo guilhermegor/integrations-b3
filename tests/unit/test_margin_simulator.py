@@ -63,7 +63,7 @@ def test_fetch_reference_data_unknown_format_raises(*, str_body: str) -> None:
         Body of the answer.
     """
     responses.get(f"{_STR_BASE_URL}/ReferenceData", body=str_body)
-    with pytest.raises(RequestError, match="ReferenceData"):
+    with pytest.raises(RequestError, match="[Rr]eferenceData"):
         fetch_reference_data()
 
 
@@ -144,3 +144,100 @@ def test_calculate_risk_portfolio_size_out_of_range_raises(*, int_size: int) -> 
     """
     with pytest.raises(ValueError, match=f"got {int_size}"):
         calculate_risk(_LIST_ONE * int_size)
+
+
+@pytest.mark.parametrize(
+    ("str_old", "str_new"),
+    [
+        ('"token-1"', "null"),
+        ("7500000000", '"NaN"'),
+        ('"positionTypeCode": 0', '"positionTypeCode": true'),
+        ('["DI1F29", "WING27"]', '"DI1F29"'),
+        ('["DI1F29", "WING27"]', "[null]"),
+        ('[{"positionTypeCode"', '[1, {"positionTypeCode"'),
+    ],
+)
+@responses.activate
+def test_fetch_reference_data_value_of_another_type_raises(*, str_old: str, str_new: str) -> None:
+    """A wrong type inside the answer is an error, never a half-filled result.
+
+    Parameters
+    ----------
+    str_old : str
+        Text of the recorded answer to replace.
+    str_new : str
+        The wrong value.
+    """
+    responses.get(f"{_STR_BASE_URL}/ReferenceData", body=_STR_REFERENCE.replace(str_old, str_new))
+    with pytest.raises(RequestError, match="unexpected value"):
+        fetch_reference_data()
+
+
+@pytest.mark.parametrize(
+    ("str_old", "str_new"),
+    [
+        ("8525", "null"),
+        ('"riskWithoutCollateral": 3334.3050812451256', '"riskWithoutCollateral": NaN'),
+        ('"riskWithoutCollateral": 3334.3050812451256', '"riskWithoutCollateral": "Infinity"'),
+    ],
+)
+@responses.activate
+def test_calculate_risk_value_of_another_type_raises(*, str_old: str, str_new: str) -> None:
+    """An amount that is not a number, or a missing scenario, is an error.
+
+    Parameters
+    ----------
+    str_old : str
+        Text of the recorded answer to replace.
+    str_new : str
+        The wrong value.
+    """
+    responses.post(f"{_STR_BASE_URL}/RiskCalculation", body=_STR_RISK.replace(str_old, str_new))
+    with pytest.raises(RequestError, match="unexpected value"):
+        calculate_risk(_LIST_ONE, reference_data=_CLS_REFERENCE)
+
+
+@responses.activate
+def test_calculate_risk_amount_never_passes_through_a_float() -> None:
+    """More digits than a binary float holds survive."""
+    responses.post(
+        f"{_STR_BASE_URL}/RiskCalculation",
+        body=_STR_RISK.replace(": 3334.3050812451256", ": 3334.3050812451256789"),
+    )
+    cls_result = calculate_risk(_LIST_ONE, reference_data=_CLS_REFERENCE)
+    assert cls_result.risk_without_collateral == Decimal("3334.3050812451256789")
+
+
+@pytest.mark.parametrize("str_list", ['"refused"', '["refused"]', '[{"description": null}]'])
+@responses.activate
+def test_calculate_risk_malformed_refusal_stays_in_the_error_family(*, str_list: str) -> None:
+    """A refusal in another format raises an error of the package.
+
+    Parameters
+    ----------
+    str_list : str
+        The malformed list of messages.
+    """
+    responses.post(
+        f"{_STR_BASE_URL}/RiskCalculation",
+        body=f'{{"Risk": {{"calculationStatus": 1}}, "BusinessStatusList": {str_list}}}',
+    )
+    with pytest.raises(RequestError, match="unexpected value"):
+        calculate_risk(_LIST_ONE, reference_data=_CLS_REFERENCE)
+
+
+@responses.activate
+def test_calculate_risk_refusal_without_messages_has_a_generic_reason() -> None:
+    """B3 may refuse without saying why."""
+    responses.post(
+        f"{_STR_BASE_URL}/RiskCalculation",
+        body='{"Risk": {"calculationStatus": 1}, "BusinessStatusList": null}',
+    )
+    with pytest.raises(SimulationError, match="calculation refused"):
+        calculate_risk(_LIST_ONE, reference_data=_CLS_REFERENCE)
+
+
+def test_risk_position_quantity_of_another_type_raises() -> None:
+    """A mistyped position is refused when it is built."""
+    with pytest.raises(TypeError, match="ong_quantity value"):
+        RiskPosition("DI1F29", long_quantity="1")

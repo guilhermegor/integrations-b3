@@ -19,6 +19,7 @@ from integrations_b3.errors import AuthenticationError, RequestError
 
 _SET_AUTH_STATUS = frozenset({HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN})
 _INT_MESSAGE_LIMIT = 300
+_RANGE_SUCCESS = range(200, 300)
 
 
 @type_checker
@@ -72,11 +73,30 @@ def request_json(  # noqa: PLR0913 -- one keyword per part of an HTTP request
             data=dict_form,
             json=json_body,
             timeout=float_timeout,
+            allow_redirects=False,
+            auth=_no_ambient_auth,
         )
     except requests.RequestException as err:
         raise RequestError(f"{str_method} {str_url}: {type(err).__name__}") from None
     _require_success(cls_response, str_call=f"{str_method} {str_url}")
     return _parse_json(cls_response, str_call=f"{str_method} {str_url}")
+
+
+@type_checker
+def _no_ambient_auth(cls_request: requests.PreparedRequest) -> requests.PreparedRequest:
+    """Send the request as built, so that ``requests`` does not read a ``.netrc`` file.
+
+    Parameters
+    ----------
+    cls_request : requests.PreparedRequest
+        The request about to be sent.
+
+    Returns
+    -------
+    requests.PreparedRequest
+        The same request.
+    """
+    return cls_request
 
 
 @type_checker
@@ -97,7 +117,7 @@ def _require_success(cls_response: requests.Response, *, str_call: str) -> None:
     RequestError
         If the status is another refusal.
     """
-    if cls_response.ok:
+    if cls_response.status_code in _RANGE_SUCCESS:
         return
     int_status = cls_response.status_code
     cls_error = {True: AuthenticationError, False: RequestError}[int_status in _SET_AUTH_STATUS]

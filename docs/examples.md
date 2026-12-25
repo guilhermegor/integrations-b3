@@ -8,7 +8,7 @@ Receitas por tarefa. Cada uma é independente: copie e ajuste.
 
 ## Margem de uma carteira
 
-O simulador aceita até 20 linhas. Posições que se compensam reduzem a margem da carteira.
+O simulador aceita até `MAX_POSITIONS` linhas. Posições que se compensam reduzem a margem da carteira.
 
 ```python
 from integrations_b3.margin_simulator import RiskPosition, calculate_risk

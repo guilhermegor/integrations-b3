@@ -9,7 +9,8 @@ Módulo `integrations_b3.margin_simulator`: cliente do
 
 ## `calculate_risk(positions, *, reference_data=None, liquidity_resource=0, timeout=30.0)`
 
-Calcula a margem de uma carteira de 1 a 20 posições e devolve um `MarginResult`.
+Calcula a margem de uma carteira não vazia, com até `MAX_POSITIONS` posições, e devolve um
+`MarginResult`.
 
 | Parâmetro | Tipo | Descrição |
 |-----------|------|-----------|
@@ -18,8 +19,9 @@ Calcula a margem de uma carteira de 1 a 20 posições e devolve um `MarginResult
 | `liquidity_resource` | `int` | recurso de liquidez, em reais |
 | `timeout` | `float` | segundos de espera por etapa da resposta |
 
-Levanta `ValueError` para carteira vazia ou com mais de 20 posições, `SimulationError` quando a B3
-responde sem calcular e `RequestError` quando a chamada falha.
+Levanta `ValueError` para carteira vazia ou acima de `MAX_POSITIONS`, `SimulationError` quando a B3
+responde sem calcular e `RequestError` quando a chamada falha ou a resposta vem em outro formato.
+`RiskPosition` com um campo de outro tipo levanta `TypeError`.
 
 ## `fetch_reference_data(*, timeout=30.0)`
 

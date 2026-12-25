@@ -1,6 +1,7 @@
 """Tests of the HTTP seam: what a refused, missing or malformed answer becomes."""
 
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 import requests
@@ -69,3 +70,30 @@ def test_request_json_no_answer_never_shows_what_was_sent() -> None:
         request_json(
             "POST", str_url=_STR_URL, float_timeout=1.0, dict_form={"password": "planted-secret"}
         )
+
+
+@responses.activate
+def test_request_json_redirect_is_refused() -> None:
+    """The data is never sent on to another address."""
+    responses.post(_STR_URL, status=307, headers={"Location": "https://other.example/"})
+    with pytest.raises(RequestError, match="307"):
+        request_json("POST", str_url=_STR_URL, float_timeout=1.0, json_body={})
+
+
+@responses.activate
+def test_request_json_ignores_netrc(*, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Credentials of the machine are never attached to a call.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Holds the planted file.
+    monkeypatch : pytest.MonkeyPatch
+        Points ``requests`` at it.
+    """
+    path_netrc = tmp_path / "netrc"
+    path_netrc.write_text("machine b3.example login user password planted", encoding="utf-8")
+    monkeypatch.setenv("NETRC", str(path_netrc))
+    cls_call = responses.get(_STR_URL, body="{}")
+    request_json("GET", str_url=_STR_URL, float_timeout=1.0)
+    assert "Authorization" not in cls_call.calls[0].request.headers
