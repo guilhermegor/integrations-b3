@@ -10,11 +10,17 @@ entradas específicas do projeto conforme elas surgirem nas issues.
 ## Como instalo?
 
 ```bash
-pip install <project_name>
+pip install integrations-b3
 ```
 
-Troque pelo nome real da distribuição e pelos extras, se houver (por exemplo,
-`pip install "<project_name>[web]"`).
+## O simulador de margem precisa de login?
+
+Não. Ele é público, e o pacote o chama sem credencial nem cookie.
+
+## Por que o valor difere da chamada de margem do dia?
+
+O simulador calcula com os preços e cenários da última sessão e só com as posições enviadas. A
+chamada oficial considera a carteira inteira na câmara e as garantias depositadas.
 
 ## Como adiciono ou atualizo uma dependência?
 

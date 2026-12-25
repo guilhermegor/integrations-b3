@@ -1,0 +1,40 @@
+"""Errors every client of this package raises."""
+
+from __future__ import annotations
+
+
+class IntegrationsB3Error(Exception):
+    """Base of every error of this package."""
+
+
+class RequestError(IntegrationsB3Error):
+    """A call that B3 refused or that never got an answer.
+
+    Parameters
+    ----------
+    message : str
+        What was refused, with B3's own message when there is one.
+    status : int or None, optional
+        HTTP status of the answer; ``None`` when there was no answer.
+    """
+
+    def __init__(self, message: str, *, status: int | None = None) -> None:
+        """Keep the HTTP status next to the message.
+
+        Parameters
+        ----------
+        message : str
+            What was refused.
+        status : int or None, optional
+            HTTP status of the answer.
+        """
+        super().__init__(message)
+        self.status = status
+
+
+class AuthenticationError(RequestError):
+    """Refused credentials, or a session that is no longer valid."""
+
+
+class SimulationError(IntegrationsB3Error):
+    """A portfolio the margin simulator did not calculate."""
