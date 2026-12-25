@@ -15,7 +15,15 @@ Todo nome público pode ser importado direto de `integrations_b3`.
 | `MarginResult` | resultado do cálculo | [Simulador de margem](margin_simulator.md) |
 | `ReferenceData` | token, limite e códigos aceitos | [Simulador de margem](margin_simulator.md) |
 | `SymbolGroup` | códigos aceitos por tipo de posição | [Simulador de margem](margin_simulator.md) |
+| `read_imbarq014` | lê o arquivo IMBARQ014 | [iMercado](imercado.md) |
+| `Imbarq014` | conteúdo de um IMBARQ014 | [iMercado](imercado.md) |
+| `DepositedCollateral` | registro 18, garantia aportada | [iMercado](imercado.md) |
+| `CustodianHolding` | registro 31, ativo no custodiante | [iMercado](imercado.md) |
+| `RequiredMargin` | registro 19, margem requerida | [iMercado](imercado.md) |
+| `read_rcf` | lê o CSV de Risco de Capital do Fundo | [iMercado](imercado.md) |
+| `FundCapitalRisk` | uma linha do RCF | [iMercado](imercado.md) |
 | `IntegrationsB3Error` | base dos erros | [Erros](errors.md) |
 | `RequestError` | chamada recusada ou sem resposta | [Erros](errors.md) |
 | `AuthenticationError` | credencial recusada | [Erros](errors.md) |
 | `SimulationError` | carteira que o simulador não calculou | [Erros](errors.md) |
+| `LayoutError` | arquivo fora do layout | [Erros](errors.md) |

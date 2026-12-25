@@ -10,6 +10,7 @@ nav:
   - Referência da API:
       - Visão geral: api/index.md
       - Simulador de margem: api/margin_simulator.md
+      - iMercado: api/imercado.md
       - Erros: api/errors.md
       - Índice de nomes: api/reference.md
   - Projeto:

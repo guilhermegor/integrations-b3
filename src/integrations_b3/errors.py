@@ -39,3 +39,7 @@ class AuthenticationError(RequestError):
 
 class SimulationError(IntegrationsB3Error):
     """A portfolio the margin simulator did not calculate."""
+
+
+class LayoutError(IntegrationsB3Error):
+    """A file that does not follow its layout; the message names the line and the problem."""

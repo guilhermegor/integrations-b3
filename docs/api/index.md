@@ -9,6 +9,7 @@ A interface pública, agrupada pela divisão de nível superior do próprio cód
 | Grupo | Conteúdo |
 |-------|----------|
 | [Simulador de margem](margin_simulator.md) | Margem de uma carteira hipotética, sem login |
+| [iMercado](imercado.md) | Leitura dos arquivos IMBARQ014 e de Risco de Capital do Fundo |
 | [Erros](errors.md) | Os erros que todo módulo levanta |
 | [Índice de nomes](reference.md) | Todo nome público e a página dele |
 
