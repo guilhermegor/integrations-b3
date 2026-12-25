@@ -309,7 +309,7 @@ def _read_result(obj_answer: object) -> MarginResult:
         If B3 did not calculate it.
     """
     dict_risk = _section(obj_answer, str_name="Risk")
-    if dict_risk.get("calculationStatus") != _INT_STATUS_OK:
+    if _field(dict_risk, str_name="calculationStatus", cls_type=int) != _INT_STATUS_OK:
         raise SimulationError(_refusal(cast("dict[str, object]", obj_answer)))
     return _margin(dict_risk)
 
@@ -424,7 +424,9 @@ def _refusal(dict_answer: Mapping[str, object]) -> str:
         The messages, or a generic one when B3 sent none.
     """
     str_name = "BusinessStatusList"
-    list_status = _typed(dict_answer.get(str_name) or [], cls_type=list, str_name=str_name)
+    obj_status = dict_answer.get(str_name)
+    obj_list = [] if obj_status is None else obj_status
+    list_status = _typed(obj_list, cls_type=list, str_name=str_name)
     list_dicts = [_typed(d, cls_type=dict, str_name=str_name) for d in list_status]
     return (
         "; ".join(_field(d, str_name="description", cls_type=str) for d in list_dicts)

@@ -177,6 +177,7 @@ def test_fetch_reference_data_value_of_another_type_raises(*, str_old: str, str_
     ("str_old", "str_new"),
     [
         ("8525", "null"),
+        ('"calculationStatus": 0', '"calculationStatus": false'),
         ('"riskWithoutCollateral": 3334.3050812451256', '"riskWithoutCollateral": NaN'),
         ('"riskWithoutCollateral": 3334.3050812451256', '"riskWithoutCollateral": "Infinity"'),
     ],
@@ -208,7 +209,10 @@ def test_calculate_risk_amount_never_passes_through_a_float() -> None:
     assert cls_result.risk_without_collateral == Decimal("3334.3050812451256789")
 
 
-@pytest.mark.parametrize("str_list", ['"refused"', '["refused"]', '[{"description": null}]'])
+@pytest.mark.parametrize(
+    "str_list",
+    ['"refused"', '["refused"]', '[{"description": null}]', "false", "0", '""', "{}"],
+)
 @responses.activate
 def test_calculate_risk_malformed_refusal_stays_in_the_error_family(*, str_list: str) -> None:
     """A refusal in another format raises an error of the package.
