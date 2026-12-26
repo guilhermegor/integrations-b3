@@ -245,3 +245,27 @@ def test_risk_position_quantity_of_another_type_raises() -> None:
     """A mistyped position is refused when it is built."""
     with pytest.raises(TypeError, match="ong_quantity value"):
         RiskPosition("DI1F29", long_quantity="1")
+
+
+@responses.activate
+def test_calculate_risk_sends_the_price_with_the_same_digits() -> None:
+    """The price in the body is the price the caller gave."""
+    cls_call = responses.post(f"{_STR_BASE_URL}/RiskCalculation", body=_STR_RISK)
+    cls_position = RiskPosition("PETR4", long_quantity=100, long_price=Decimal("38.10"))
+    calculate_risk([cls_position], reference_data=_CLS_REFERENCE)
+    dict_body = json.loads(cls_call.calls[0].request.body, parse_float=Decimal)
+    assert dict_body["RiskPositionList"][0]["Position"]["longPrice"] == Decimal("38.10")
+
+
+@pytest.mark.parametrize("str_price", ["0.1000000000000000055", "NaN", "Infinity"])
+def test_calculate_risk_price_that_would_change_raises(*, str_price: str) -> None:
+    """A price is refused before it is rounded.
+
+    Parameters
+    ----------
+    str_price : str
+        The price.
+    """
+    cls_position = RiskPosition("PETR4", long_quantity=100, long_price=Decimal(str_price))
+    with pytest.raises(ValueError, match="cannot be sent"):
+        calculate_risk([cls_position], reference_data=_CLS_REFERENCE)

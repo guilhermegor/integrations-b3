@@ -148,7 +148,7 @@ def _parse_json(cls_response: requests.Response, *, str_call: str) -> object:
     """
     try:
         return json.loads(cls_response.text or "null", parse_float=Decimal)
-    except json.JSONDecodeError:
+    except (ValueError, ArithmeticError):
         raise RequestError(
             f"{str_call}: the answer is not JSON", status=cls_response.status_code
         ) from None

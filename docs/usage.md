@@ -56,7 +56,7 @@ Todo erro do pacote herda de `integrations_b3.errors.IntegrationsB3Error`:
 
 | Erro | Quando |
 |------|--------|
-| `RequestError` | a B3 recusou a chamada, não respondeu ou respondeu em outro formato; o atributo `status` traz o código HTTP |
+| `RequestError` | a B3 recusou a chamada, não respondeu ou respondeu em outro formato; [quando há `status`](api/errors.md) |
 | `AuthenticationError` | credencial recusada ou sessão expirada; é um `RequestError` |
 | `SimulationError` | o simulador respondeu sem calcular; a mensagem é a da B3 |
 | `LayoutError` | um arquivo não segue o layout; a mensagem traz a linha |

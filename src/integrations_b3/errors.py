@@ -15,8 +15,8 @@ class RequestError(IntegrationsB3Error):
     message : str
         What was refused, with B3's own message when there is one.
     status : int or None, optional
-        HTTP status of a refused answer; ``None`` when there was no answer, or when an accepted
-        answer came in another format.
+        HTTP status of a refused answer, or of an accepted one that is not JSON; ``None`` when
+        there was no answer, or when its JSON does not have the expected fields.
     """
 
     def __init__(self, message: str, *, status: int | None = None) -> None:

@@ -39,7 +39,7 @@ Todos são imutáveis, e os valores são `Decimal`, lidos do texto da resposta s
 | `long_quantity` | `0` | quantidade comprada |
 | `short_quantity` | `0` | quantidade vendida |
 | `position_type` | `0` | `0` para posição, `1` para ativo em garantia |
-| `long_price`, `short_price` | `0` | preço de cada ponta; zero usa o da B3 |
+| `long_price`, `short_price` | `0` | preço de cada ponta; zero usa o da B3. Preço com mais dígitos do que cabem no envio levanta `ValueError`, em vez de ser arredondado |
 
 ### `MarginResult`
 
