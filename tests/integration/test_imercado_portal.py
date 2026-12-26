@@ -4,6 +4,8 @@ from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 from secrets import token_hex
+import subprocess
+import sys
 
 from playwright.sync_api import Browser, BrowserContext, Playwright, Route
 import pytest
@@ -70,6 +72,7 @@ class _FakePortal:
         self.str_report = _STR_HEADER + _STR_ROW
         self.list_visits: list[str] = []
         self.list_headless: list[bool] = []
+        self.dict_status: dict[str, int] = {}
 
     def answer(self, cls_route: Route) -> None:
         """Serve a page of the invented portal instead of the real address.
@@ -82,7 +85,11 @@ class _FakePortal:
         str_path = "/" + cls_route.request.url.split("/", 3)[3]
         self.list_visits.append(str_path)
         str_body = self.dict_pages.get(str_path, "").replace("REPORT", self.str_report)
-        cls_route.fulfill(content_type="text/html; charset=utf-8", body=str_body)
+        cls_route.fulfill(
+            status=self.dict_status.get(str_path, 200),
+            content_type="text/html; charset=utf-8",
+            body=str_body,
+        )
 
     def launch(self, cls_playwright: Playwright, *, bool_headless: bool) -> Browser:
         """Open Chrome without a window, with every request sent to this portal.
@@ -163,7 +170,7 @@ def _download(path_dir: Path, *, bool_headless: bool = False) -> Path:
         category="01",
         headless=bool_headless,
         login_timeout=5.0,
-        timeout=5.0,
+        timeout=5,
     ) as cls_session:
         return download_rcf(cls_session, directory=path_dir)
 
@@ -287,6 +294,70 @@ def test_open_session_names_the_network_error(*, cls_portal: _FakePortal, tmp_pa
         _download(tmp_path)
 
 
+def test_open_session_logs_out_after_an_unfinished_login(
+    *, cls_portal: _FakePortal, tmp_path: Path
+) -> None:
+    """The portal may have accepted the login although its next page never came.
+
+    Parameters
+    ----------
+    cls_portal : _FakePortal
+        The invented portal.
+    tmp_path : pathlib.Path
+        Where to save.
+    """
+    cls_portal.dict_pages["/meusapps/home"] = "slow page"
+    with pytest.raises(AuthenticationError):
+        _download(tmp_path)
+    assert cls_portal.list_visits[-1] == "/idp/startSLO.ping"
+
+
+def test_open_session_warns_when_the_portal_refuses_the_logout(
+    *, cls_portal: _FakePortal, tmp_path: Path
+) -> None:
+    """An error page is not a logout.
+
+    Parameters
+    ----------
+    cls_portal : _FakePortal
+        The invented portal.
+    tmp_path : pathlib.Path
+        Where to save.
+    """
+    cls_portal.dict_status["/idp/startSLO.ping"] = 500
+    with pytest.warns(RuntimeWarning, match="logout failed"):
+        _download(tmp_path)
+
+
+def test_download_rcf_never_replaces_a_file(*, cls_portal: _FakePortal, tmp_path: Path) -> None:
+    """The name does not say the participant, so the other report could be lost.
+
+    Parameters
+    ----------
+    cls_portal : _FakePortal
+        The invented portal.
+    tmp_path : pathlib.Path
+        Where the first report is.
+    """
+    (tmp_path / "report.csv").write_text("other participant")
+    with pytest.raises(FileExistsError):
+        _download(tmp_path)
+    assert (tmp_path / "report.csv").read_text() == "other participant"
+    assert cls_portal.list_visits[-1] == "/idp/startSLO.ping"
+
+
+def test_package_root_works_without_the_extra() -> None:
+    """Only the portal needs Playwright."""
+    str_code = (
+        "import sys; sys.modules['playwright'] = None; import integrations_b3.imercado; "
+        "print('integrations_b3.imercado.portal' in sys.modules)"
+    )
+    cls_run = subprocess.run(  # noqa: S603 -- constant code
+        [sys.executable, "-c", str_code], capture_output=True, encoding="utf-8", check=True
+    )
+    assert cls_run.stdout.strip() == "False"
+
+
 def test_open_session_never_shows_the_password_in_an_error(
     *, cls_portal: _FakePortal, tmp_path: Path
 ) -> None:
@@ -302,7 +373,8 @@ def test_open_session_never_shows_the_password_in_an_error(
     cls_portal.dict_pages["/meusapps/"] = "<input id='username'><input id='password' disabled>"
     with pytest.raises(PortalError) as cls_caught:
         _download(tmp_path)
-    assert _STR_PASSWORD not in f"{cls_caught.value}{cls_caught.value.__cause__}"
+    cls_error = cls_caught.value
+    assert _STR_PASSWORD not in f"{cls_error}{cls_error.__cause__}{cls_error.__context__}"
 
 
 @pytest.mark.parametrize(

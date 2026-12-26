@@ -1,4 +1,4 @@
-"""Download of the fund capital risk report from the iMercado portal, in a visible browser.
+"""Download of the fund capital risk report from the iMercado portal, through Chrome.
 
 Needs the ``imercado`` extra and Google Chrome.
 
@@ -17,6 +17,7 @@ from pathlib import Path
 import warnings
 
 from integrations_b3._internal.utils.browser import (
+    BrowserTimeoutError,
     Error,
     Page,
     open_page,
@@ -106,9 +107,9 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
        section 3.1.
     """
     with open_page(timeout, bool_headless=headless) as cls_page:
-        _submit_login(cls_page, str_user=user, str_password=password)
-        _wait_login(cls_page, float_timeout=login_timeout)
         try:
+            _submit_login(cls_page, str_user=user, str_password=password)
+            _wait_login(cls_page, float_timeout=login_timeout)
             cls_portal = _open_imercado(cls_page)
             _choose_participant(cls_portal, str_participant=participant, str_category=category)
             yield PortalSession(page=cls_portal)
@@ -127,7 +128,7 @@ def download_rcf(session: PortalSession, *, directory: Path) -> Path:
     session : PortalSession
         An open session.
     directory : pathlib.Path
-        Where to save, created if missing. A file with the name the portal gives is replaced.
+        Where to save, created if missing.
 
     Returns
     -------
@@ -140,6 +141,8 @@ def download_rcf(session: PortalSession, *, directory: Path) -> Path:
         If a step does not complete, or the report has no fund.
     LayoutError
         If the file does not follow the layout.
+    FileExistsError
+        If ``directory`` already has a file with the name the portal gives.
     OSError
         If the file cannot be saved.
     """
@@ -160,7 +163,8 @@ def download_rcf(session: PortalSession, *, directory: Path) -> Path:
         raise PortalError("download the report", reason="the file has no fund")
     directory.mkdir(parents=True, exist_ok=True)
     path_report = directory / str_name
-    path_report.write_bytes(path_temporary.read_bytes())
+    with path_report.open("xb") as cls_file:
+        cls_file.write(path_temporary.read_bytes())
     return path_report
 
 
@@ -187,7 +191,7 @@ def _submit_login(cls_page: Page, *, str_user: str, str_password: str) -> None:
 
 @type_checker
 def _wait_login(cls_page: Page, *, float_timeout: float) -> None:
-    """Wait for the person to finish the login.
+    """Wait for the login to finish, by itself or by the person.
 
     Parameters
     ----------
@@ -201,12 +205,13 @@ def _wait_login(cls_page: Page, *, float_timeout: float) -> None:
     AuthenticationError
         If the list of systems does not appear in time.
     """
-    try:
-        cls_page.locator("#dataGridCards").wait_for(timeout=to_milliseconds(float_timeout))
-    except Error:
-        raise AuthenticationError(
-            f"the portal login was refused or not finished in {float_timeout:g} seconds"
-        ) from None
+    with portal_step("wait for the login"):
+        try:
+            cls_page.locator("#dataGridCards").wait_for(timeout=to_milliseconds(float_timeout))
+        except BrowserTimeoutError:
+            raise AuthenticationError(
+                f"the portal login was refused or not finished in {float_timeout:g} seconds"
+            ) from None
 
 
 @type_checker
@@ -258,11 +263,32 @@ def _logout(cls_page: Page) -> None:
     cls_page : Page
         Any page of the session.
     """
-    try:
-        cls_page.goto(_STR_LOGOUT_URL)
-    except Error:
+    if not _opens(cls_page, str_url=_STR_LOGOUT_URL):
         warnings.warn(
             "the portal logout failed; B3 may keep the session open for a while",
             RuntimeWarning,
             stacklevel=2,
         )
+
+
+@type_checker
+def _opens(cls_page: Page, *, str_url: str) -> bool:
+    """Open an address and tell whether the portal accepted it.
+
+    Parameters
+    ----------
+    cls_page : Page
+        Any page of the session.
+    str_url : str
+        The address.
+
+    Returns
+    -------
+    bool
+        ``False`` for an error page or no answer.
+    """
+    try:
+        cls_answer = cls_page.goto(str_url)
+    except Error:
+        return False
+    return cls_answer is not None and cls_answer.ok

@@ -38,7 +38,7 @@ from beartype.vale import Is
 
 VIOLATION_TYPE: type[Exception] = TypeError
 STRICT_BOOL: bool = True
-PEP484_NUMERIC_TOWER: bool = False
+PEP484_NUMERIC_TOWER: bool = True
 
 
 def _int_hint(  # complexity-ok: type metaprogramming

@@ -10,13 +10,22 @@ from __future__ import annotations
 from collections.abc import Generator
 from contextlib import contextmanager
 import re
+from typing import NoReturn
 
-from playwright.sync_api import Browser, Error, Page, Playwright, sync_playwright
+from playwright.sync_api import (
+    Browser,
+    Error,
+    Page,
+    Playwright,
+    TimeoutError as PlaywrightTimeoutError,
+    sync_playwright,
+)
 
 from integrations_b3._internal.utils.typing import type_checker
 from integrations_b3.errors import PortalError
 
 
+BrowserTimeoutError = PlaywrightTimeoutError
 _INT_MILLISECONDS = 1000
 
 
@@ -61,9 +70,31 @@ def portal_step(str_step: str) -> Generator[None]:
         yield
     except Error as err:
         list_codes = re.findall(r"net::(ERR_[A-Z_]+)", str(err))
-        raise PortalError(
-            str_step, reason=", ".join(list_codes[:1]) or type(err).__name__
-        ) from None
+        str_reason = ", ".join(list_codes[:1]) or type(err).__name__
+        _raise_without_context(PortalError(str_step, reason=str_reason))
+
+
+@type_checker
+def _raise_without_context(cls_error: PortalError) -> NoReturn:
+    """Raise an error that keeps no link to the browser's one, which can quote the password.
+
+    ``from None`` only hides the link from the traceback.
+
+    Parameters
+    ----------
+    cls_error : PortalError
+        The error to raise.
+
+    Raises
+    ------
+    PortalError
+        Always.
+    """
+    try:
+        raise cls_error
+    except PortalError:
+        cls_error.__context__ = None
+        raise
 
 
 @contextmanager
