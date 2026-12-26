@@ -1,8 +1,25 @@
-"""integrations-b3 package."""
+"""Clients for the B3 systems a participant uses, and for the public margin simulator.
+
+Every public name is also importable from here.
+"""
 
 from importlib.metadata import PackageNotFoundError, version
 
-from .main import main
+from integrations_b3.errors import (
+    AuthenticationError,
+    IntegrationsB3Error,
+    RequestError,
+    SimulationError,
+)
+from integrations_b3.margin_simulator import (
+    MAX_POSITIONS,
+    MarginResult,
+    ReferenceData,
+    RiskPosition,
+    SymbolGroup,
+    calculate_risk,
+    fetch_reference_data,
+)
 
 
 try:
@@ -13,5 +30,15 @@ except PackageNotFoundError:  # pragma: no cover - source tree without an instal
 
 __all__ = [
     "__version__",
-    "main",
+    "AuthenticationError",
+    "calculate_risk",
+    "fetch_reference_data",
+    "IntegrationsB3Error",
+    "MarginResult",
+    "MAX_POSITIONS",
+    "ReferenceData",
+    "RequestError",
+    "RiskPosition",
+    "SimulationError",
+    "SymbolGroup",
 ]

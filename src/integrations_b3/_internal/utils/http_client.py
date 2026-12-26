@@ -1,0 +1,154 @@
+"""HTTP seam: the only module that talks to ``requests``.
+
+TLS is always verified, nothing is retried, and an answer outside 2xx is an error. Amounts are
+read as ``Decimal`` straight from the JSON text, so no value passes through a float.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from decimal import Decimal
+from http import HTTPStatus
+import json
+
+import requests
+
+from integrations_b3._internal.utils.typing import type_checker
+from integrations_b3.errors import AuthenticationError, RequestError
+
+
+_SET_AUTH_STATUS = frozenset({HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN})
+_INT_MESSAGE_LIMIT = 300
+_RANGE_SUCCESS = range(200, 300)
+
+
+@type_checker
+def request_json(  # noqa: PLR0913 -- one keyword per part of an HTTP request
+    str_method: str,
+    *,
+    str_url: str,
+    float_timeout: float,
+    dict_headers: Mapping[str, str] | None = None,
+    dict_params: Mapping[str, str] | None = None,
+    dict_form: Mapping[str, str] | None = None,
+    json_body: object = None,
+) -> object:
+    """Send one request and return its JSON body.
+
+    Parameters
+    ----------
+    str_method : str
+        HTTP method.
+    str_url : str
+        Full URL.
+    float_timeout : float
+        Seconds to wait for the connection, and again for each read.
+    dict_headers : Mapping[str, str] or None, optional
+        Headers besides ``Accept``.
+    dict_params : Mapping[str, str] or None, optional
+        Query string.
+    dict_form : Mapping[str, str] or None, optional
+        Form body.
+    json_body : object, optional
+        JSON body; ``None`` sends none.
+
+    Returns
+    -------
+    object
+        The parsed body, with every decimal number as ``Decimal``; ``None`` when it is empty.
+
+    Raises
+    ------
+    AuthenticationError
+        If the answer is 401 or 403.
+    RequestError
+        If there is no answer, the status is another refusal, or the body is not JSON.
+    """
+    try:
+        cls_response = requests.request(
+            str_method,
+            str_url,
+            headers={"Accept": "application/json", **(dict_headers or {})},
+            params=dict_params,
+            data=dict_form,
+            json=json_body,
+            timeout=float_timeout,
+            allow_redirects=False,
+            auth=_no_ambient_auth,
+        )
+    except requests.RequestException as err:
+        raise RequestError(f"{str_method} {str_url}: {type(err).__name__}") from None
+    _require_success(cls_response, str_call=f"{str_method} {str_url}")
+    return _parse_json(cls_response, str_call=f"{str_method} {str_url}")
+
+
+@type_checker
+def _no_ambient_auth(cls_request: requests.PreparedRequest) -> requests.PreparedRequest:
+    """Send the request as built, so that ``requests`` does not read a ``.netrc`` file.
+
+    Parameters
+    ----------
+    cls_request : requests.PreparedRequest
+        The request about to be sent.
+
+    Returns
+    -------
+    requests.PreparedRequest
+        The same request.
+    """
+    return cls_request
+
+
+@type_checker
+def _require_success(cls_response: requests.Response, *, str_call: str) -> None:
+    """Raise the error that matches a refused answer.
+
+    Parameters
+    ----------
+    cls_response : requests.Response
+        The answer.
+    str_call : str
+        Method and URL, for the message.
+
+    Raises
+    ------
+    AuthenticationError
+        If the status is 401 or 403.
+    RequestError
+        If the status is another refusal.
+    """
+    if cls_response.status_code in _RANGE_SUCCESS:
+        return
+    int_status = cls_response.status_code
+    cls_error = {True: AuthenticationError, False: RequestError}[int_status in _SET_AUTH_STATUS]
+    str_detail = cls_response.text.strip()[:_INT_MESSAGE_LIMIT]
+    raise cls_error(f"{str_call}: {int_status} {str_detail}", status=int_status)
+
+
+@type_checker
+def _parse_json(cls_response: requests.Response, *, str_call: str) -> object:
+    """Return the JSON body, ``None`` when the body is empty.
+
+    Parameters
+    ----------
+    cls_response : requests.Response
+        The answer.
+    str_call : str
+        Method and URL, for the message.
+
+    Returns
+    -------
+    object
+        The parsed body.
+
+    Raises
+    ------
+    RequestError
+        If the body is not JSON.
+    """
+    try:
+        return json.loads(cls_response.text or "null", parse_float=Decimal)
+    except json.JSONDecodeError:
+        raise RequestError(
+            f"{str_call}: the answer is not JSON", status=cls_response.status_code
+        ) from None

@@ -1,6 +1,6 @@
 # **Uso**
 
-Exemplos de instalação e de uso desta biblioteca.
+Como instalar o pacote e fazer o primeiro cálculo.
 
 > **Veja também:** [Referência da API](api/index.md)
 
@@ -9,33 +9,41 @@ Exemplos de instalação e de uso desta biblioteca.
 ## Instalação
 
 ```bash
-pip install <package-name>
+pip install integrations-b3
 ```
 
 Ou com Poetry:
 
 ```bash
-poetry add <package-name>
+poetry add integrations-b3
 ```
 
-Com um extra opcional, mantenha os extras idênticos nos dois lados:
-
-```bash
-pip install "<package-name>[<extra>]"
-poetry add "<package-name>[<extra>]"
-```
-
-Toda linha de `pip install` tem um equivalente em Poetry.
+Requer Python 3.11 ou mais novo.
 
 ---
 
 ## Uso básico
 
-```python
-from <package_name>.main import main
+O simulador de margem é público, então funciona sem credencial:
 
-main()
+```python
+from integrations_b3.margin_simulator import RiskPosition, calculate_risk
+
+result = calculate_risk([RiskPosition("DI1F29", long_quantity=1)])
+print(result.risk_without_collateral)  # margem exigida, em reais
 ```
+
+## Erros
+
+Todo erro do pacote herda de `integrations_b3.errors.IntegrationsB3Error`:
+
+| Erro | Quando |
+|------|--------|
+| `RequestError` | a B3 recusou a chamada, não respondeu ou respondeu em outro formato; o atributo `status` traz o código HTTP |
+| `AuthenticationError` | credencial recusada ou sessão expirada; é um `RequestError` |
+| `SimulationError` | o simulador respondeu sem calcular; a mensagem é a da B3 |
+
+Nenhuma chamada é repetida sozinha, e o certificado TLS é sempre verificado.
 
 ---
 

@@ -21,10 +21,6 @@ STRICT_BOOL : bool
     ``1``. When ``True`` (default) the ``int`` hint is overridden to reject ``bool``, and
     the override reaches inside generics such as ``list[int]``. Set ``False`` to accept
     PEP 484's default.
-WIDEN_INT_TO_NUMPY : bool
-    When ``True`` (default) and NumPy is installed, the ``int`` hint also admits
-    ``numpy.integer`` so a NumPy scalar satisfies an ``int`` annotation. Silently ignored
-    on the leaner tiers that ship without NumPy.
 PEP484_NUMERIC_TOWER : bool
     beartype's ``is_pep484_tower``. When ``True``, an ``int`` annotation also accepts
     ``float``/``complex`` and a ``float`` annotation accepts ``complex`` (PEP 484's numeric
@@ -42,7 +38,6 @@ from beartype.vale import Is
 
 VIOLATION_TYPE: type[Exception] = TypeError
 STRICT_BOOL: bool = True
-WIDEN_INT_TO_NUMPY: bool = True
 PEP484_NUMERIC_TOWER: bool = False
 
 
@@ -53,20 +48,12 @@ def _int_hint(  # complexity-ok: type metaprogramming
     Returns
     -------
     object
-        Either bare ``int`` (no override needed) or an ``Annotated``/union hint that
-        widens to ``numpy.integer`` and/or rejects ``bool``, per the knobs above.
+        Either bare ``int`` (no override needed) or an ``Annotated`` hint that rejects
+        ``bool``, per the knob above.
     """
-    int_base: object = int
-    if WIDEN_INT_TO_NUMPY:
-        try:
-            import numpy as np  # noqa: PLC0415 -- optional dependency, imported lazily
-
-            int_base = int | np.integer
-        except ModuleNotFoundError:  # pragma: no cover - depends on the tier's deps
-            int_base = int
     if STRICT_BOOL:
-        return Annotated[int_base, Is[lambda obj: not isinstance(obj, bool)]]
-    return int_base
+        return Annotated[int, Is[lambda obj: not isinstance(obj, bool)]]
+    return int
 
 
 def build_conf() -> BeartypeConf:

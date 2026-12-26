@@ -17,64 +17,53 @@ specific to this skeleton.
 
 ⚠️ The shared boundary rule 1 (the seam knows the vendor) has one tier-specific twist here:
 a caller imports the seam **package-qualified** —
-`from <project_name>._internal.utils.http_downloader import download_file` — never a bare
+`from integrations_b3._internal.utils.http_client import request_json` — never a bare
 `from utils…`, which resolves only by accident of `sys.path` and breaks once the wheel is
 installed.
 
-## What this template is
+## What this package is
 
-A **PyPI-ready Python library starter**. A clean, importable package with CI, pre-commit,
-tests, docs, and PyPI + Test-PyPI release workflows ready to go. It is scaffolded by
-BlueprintX into a new project directory; the scaffold replaces the `<project_name>` package
-directory and the `pyproject.toml` placeholders via `envsubst`.
+Clients for the B3 systems a participant uses, plus the public margin simulator. Files B3
+publishes for everyone belong to `opendata-b3`. The design is
+`.specs/integrations-b3/design.md` in `guilhermegor/greenfield`.
+
+- **Functions, not classes.** A class is only data (a frozen dataclass) or a session's state.
+- **One entry point per system with a login:** a context manager that always logs out.
+- **Credentials, participant and category codes are arguments.** Never a default, never read from
+  a file, never a real value in a test, a page or a fixture.
+- **A refused or changed answer raises.** Never return an empty or partial result.
+- **A write is never retried by itself:** a timeout does not say whether it was applied.
+- **Follow B3's documents** before the old `stpstone` code, and cite them in `References`.
+- **Public names have no type prefix** (`symbol`, `timeout`); private names keep it.
 
 ## Layout
 
 ```
-src/<project_name>/
-    __init__.py            # the public API surface (control it with __all__)
-    main.py                # library core / entry point — rename or split as it grows
-    _internal/             # PRIVATE — ships in the wheel, but not a public API
-        utils/             # vendored helpers (dtypes, tabular_reader, retry/, http_downloader,
-                           #   text, zip_extractor, br_identifiers, typing/)
-        config/            # ALL private structural declarations (one config/CLAUDE.md maps them)
-            contracts/     # FileContract declarations (one per input source)
-            ports/         # private behavioural ABCs (hexagonal ports; ABCTypeCheckerMeta) — opt-in
-            # schemas/     # (opt-in) Pydantic models mirroring an external standard, or the
-                           #   library's own product — the ONLY home of pydantic models
-                           #   (check-layer-imports allows pydantic only in config and utils);
-                           #   never re-exported: check-all-exports bans `_internal` names in __all__
+src/integrations_b3/
+    margin_simulator.py    # the public CORE simulator
+    errors.py              # every error the package raises
+    _internal/utils/       # PRIVATE: http_client (the only user of requests), typing/
 tests/
-    unit/  integration/  performance/
+    unit/  integration/
 ```
 
-**Public vs private.** Consumers import `<project_name>` (your core). Everything under
-`<project_name>._internal` is vendored support code: it ships inside the wheel (so imports
+**Public vs private.** Consumers import `integrations_b3` (your core). Everything under
+`integrations_b3._internal` is vendored support code: it ships inside the wheel (so imports
 resolve after `pip install`), but the leading underscore marks it off-limits — keep it out
 of your public `__all__`. The internal imports are package-qualified
-(`from <project_name>._internal.utils.dtypes import …`).
-
-**Consumer-built schema models stay in `_internal/config/schemas/`.** When the models are the
-library's product (consumers construct them), the file location is still an implementation
-detail: re-export each class from the package `__all__` and let consumers write
-`from <project_name> import X`, never the `_internal` path. Do not move them to a public
-`schemas/` package. Accepted cost: the class's `__module__` (tracebacks, mkdocstrings paths,
-pickles) shows the `_internal` path, so moving the file later is a pickle-compatibility change.
+(`from integrations_b3._internal.utils.typing import …`).
 
 ## Architecture
 
-- **One public class per module/file.** The public class is named after the file
-  (`user_service.py` → `UserService`). When helpers share no state and need no lifecycle,
-  prefer **module-level functions** over a utility class. A private/shared base class gets
-  its **own** `_`-prefixed file (`_base_reader.py`) — never share a module with a public
-  class.
+- **Data classes live with the functions that take or return them**, in the module of their
+  system. Errors live in `errors.py`.
 - **Separate I/O from logic**: pure functions in the core, side effects at the edges.
 - Reach for a class only when there is **state + lifecycle**, **interface conformance**, or
   **dependency injection** — otherwise a module of functions is the right shape.
 - **No redundant package-name subfolder.** When the package's whole purpose is one domain
   (e.g. `calendars`), do **not** nest a subfolder that repeats the package name
-  (`src/<project_name>/<project_name>-ish/`) — the package name already conveys the scope. Keep
-  public modules **flat** at `src/<project_name>/` (`src/<project_name>/calendar_br.py`), and put
+  (`src/integrations_b3/integrations_b3-ish/`) — the package name already conveys the scope. Keep
+  public modules **flat** at `src/integrations_b3/` (`src/integrations_b3/calendar_br.py`), and put
   non-exported abstract bases / internals under `_internal/`.
 - **On migration, reuse the target's own implementation.** When lifting code in from another
   repo, if this project already has an equivalent module (its own `_internal` typing engine, a
@@ -88,21 +77,10 @@ pickles) shows the `_internal` path, so moving the file later is a pickle-compat
   tests, coverage badge.
 - **Tests**: `pytest` — `poe unit_tests`. Write
   pytest-style functions with fixtures, not `unittest.TestCase`.
-- **Explicit column typing & Brazilian identifiers** — if the library touches pandas, type
-  every DataFrame on load via `apply_dtypes` (`_internal.utils.dtypes`, never pandas'
-  inference), route reads through `_internal.utils.tabular_reader`, and use
-  `_internal.utils.br_identifiers` for CNPJ/CPF (alphanumeric-aware for the 2026 CNPJ).
 - **No `.env`** — a distributable library has no runtime env to seed (unlike the service
-  tiers), so none is shipped. This does not block the opt-in OTLP log exporter
-  (`_internal/utils/otel_logging.py`, blueprintx#438): it reads
-  `OTEL_EXPORTER_OTLP_ENDPOINT` etc. from the **consumer's own process environment** at call
-  time — the same "the host configures the env, the library ships no file" pattern
-  `ts_lib.sh` already uses. `configure_otel_logging(logger)` is injected, never auto-run on
-  import, matching the dependency-injection rule below.
-- **Logging via dependency injection** — never hard-import a logging backend in a helper;
-  inject a logger (stdlib default), as `_internal/utils/retry/log_emitter.py`'s `LogEmitter`
-  shows. The
-  in-repo `logs.py` helper is **opt-in** at scaffold time; see `_internal/utils/CLAUDE.md`.
+  tiers), so none is shipped.
+- **No logging.** A function returns or raises, and the caller logs. Credentials and tokens never
+  appear in an error message.
 - **Every imported package is a direct dependency.** If a module `import`s a package, declare
   it in `pyproject.toml` — even when it is already installed transitively via another dep. A
   transitive presence is an accident of another package's tree and breaks silently the day that
@@ -151,15 +129,7 @@ The first `release-pypi.yaml` run creates the `gh-pages` branch, but `GITHUB_TOK
 the Pages source (it needs admin rights). The `deploy_docs` job prints the remedy in its job
 summary: run `poe enable_pages` once afterwards.
 
-## Extending this template
+## Extending this package
 
-- Keep `src/<project_name>/` as the importable package root; grow the public API there.
-- Add sub-packages as the project grows — do not dump everything into `main.py`.
-- Mirror the test folder hierarchy to match the package structure.
-- Drop `_internal/config/contracts` (and the pandas deps) if the library never reads
-  tabular inputs.
-
-## Placeholder files (remove before 1.0.0)
-
-The example boilerplate is `main()` in `main.py`, its test in `tests/unit/test_main.py` and the `main` re-export in the package
-`__init__.py`. Delete or replace them, and every doc or example that still shows the greeting.
+- One module or folder per B3 system, named after the system.
+- Each public module has its page in `docs/api/`, registered in `mkdocs.yml`.

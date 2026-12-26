@@ -20,11 +20,13 @@
 
 Clientes Python para os sistemas da B3: LINE 5.0, simulador de margem CORE e iMercado (Risco de Capital do Fundo e IMBARQ014)
 
-<!-- optional section: delete it when the project has no feature list -->
 <!-- slug: features -->
 ## Funcionalidades
 
-- As capacidades que importam para quem usa, uma por linha.
+- **Simulador de margem CORE:** margem de uma carteira hipotética, sem login.
+- **iMercado** (em desenvolvimento): Risco de Capital do Fundo e IMBARQ014.
+- **LINE 5.0** (em desenvolvimento): controle de risco pré-negociação.
+- Valores em `Decimal` e respostas em tipos imutáveis; nenhuma chamada recusada vira dado vazio.
 
 <!-- slug: documentation -->
 ## Documentação
@@ -66,8 +68,12 @@ no lugar, rode o `init` por `bash bin/poe_exec.sh init`, para que o bundle de CA
 <!-- slug: usage -->
 ### Uso
 
-Rode o projeto pelos pontos de entrada em `src/`; troque este parágrafo pelos comandos que as
-pessoas usuárias executam primeiro.
+```python
+from integrations_b3.margin_simulator import RiskPosition, calculate_risk
+
+result = calculate_risk([RiskPosition("DI1F29", long_quantity=1)])
+print(result.risk_without_collateral)  # margem exigida, em reais
+```
 
 <!-- slug: project-structure -->
 ## Estrutura do projeto
@@ -78,7 +84,7 @@ integrations-b3/
 ├── .specs/         specs de funcionalidades e trackers de backlog
 ├── bin/            scripts de gate e utilitários
 ├── docs/           documentação publicada
-├── src/            código da aplicação
+├── src/            código do pacote
 ├── tests/
 │   ├── unit/
 │   └── integration/
@@ -115,8 +121,9 @@ comunidade conhece; o `bin/poe_exec.sh` cobre os casos em que ele não basta:
 <!-- slug: public-api -->
 ## API pública
 
-A superfície pública é o que o `__init__.py` do pacote lista em `__all__`; tudo o que está em
-`_internal/` é privado.
+Importe do módulo de cada sistema: `integrations_b3.margin_simulator` e `integrations_b3.errors`.
+Tudo o que está em `_internal/` é privado. Veja a
+[referência da API](https://guilhermegor.github.io/integrations-b3/latest/api/).
 
 <!-- slug: publishing -->
 ## Publicação
@@ -139,7 +146,7 @@ Este projeto é licenciado sob MIT; veja [LICENSE](LICENSE).
 <!-- slug: authors -->
 ## Autores
 
-- guilhermegor — [GitHub](https://github.com/guilhermegor) | [LinkedIn](https://www.linkedin.com/in/your-linkedin-handle)
+- guilhermegor — [GitHub](https://github.com/guilhermegor) | [LinkedIn](https://www.linkedin.com/in/guilhermegor)
 
 <!-- slug: useful-links -->
 ## Links úteis
@@ -150,5 +157,5 @@ Este projeto é licenciado sob MIT; veja [LICENSE](LICENSE).
 
 ---
 
-<sub>Gerado a partir do template lib-minimal via [BlueprintX](https://github.com/guilhermegor/blueprintx).</sub>
+<sub>Pacote comunitário, sem vínculo com a B3. Gerado a partir do template lib-minimal via [BlueprintX](https://github.com/guilhermegor/blueprintx).</sub>
 <!-- disclaimers and credits go inside the sub tag above, never in the body: e.g. "Unofficial, community library. Not affiliated with or endorsed by ORG_NAME." and "Logo photo by AUTHOR on Pexels." -->

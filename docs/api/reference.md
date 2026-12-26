@@ -1,44 +1,21 @@
-# **Referência da API**
+# **Índice de nomes públicos**
 
-Interface pública desta biblioteca.
+Todo nome público pode ser importado direto de `integrations_b3`.
 
-> **Veja também:** [Uso](../usage.md)
-
----
-
-## Módulo: `main`
-
-Módulo de ponto de entrada. Estenda-o com as funções públicas da sua biblioteca.
-
-### `main() -> None`
-
-Executa o ponto de entrada da biblioteca. Troque o corpo pela lógica de nível superior do seu projeto.
-
-```python
-from <package_name>.main import main
-
-main()
-```
+> **Veja também:** [Visão geral](index.md)
 
 ---
 
-## Adicionando novos módulos
-
-Coloque os novos módulos em `src/<package_name>/`. Exporte os símbolos públicos em `src/<package_name>/__init__.py` para que quem usa a biblioteca possa fazer:
-
-```python
-from <package_name> import my_function
-```
-
-Siga a convenção de uma classe por arquivo: funções utilitárias sem estado compartilhado ficam no nível do módulo, e não dentro de uma classe.
-
----
-
-## Convenções
-
-| Convenção | Regra |
-|-----------|-------|
-| Type hints | Obrigatórias em todas as funções públicas, inclusive o retorno `-> None` |
-| Docstrings | Estilo NumPy; explique o *porquê*, não o *quê* |
-| Nomes de variáveis | Com prefixo de tipo (`str_`, `list_`, `cls_`, `dict_`, …) |
-| Testes | `unittest`; uma asserção por teste; nome no formato `test_<unit>_<scenario>_<expected>` |
+| Nome | O que é | Página |
+|------|---------|--------|
+| `calculate_risk` | calcula a margem de uma carteira | [Simulador de margem](margin_simulator.md) |
+| `fetch_reference_data` | busca o token e os códigos aceitos | [Simulador de margem](margin_simulator.md) |
+| `MAX_POSITIONS` | máximo de linhas em uma carteira | [Simulador de margem](margin_simulator.md) |
+| `RiskPosition` | uma linha da carteira | [Simulador de margem](margin_simulator.md) |
+| `MarginResult` | resultado do cálculo | [Simulador de margem](margin_simulator.md) |
+| `ReferenceData` | token, limite e códigos aceitos | [Simulador de margem](margin_simulator.md) |
+| `SymbolGroup` | códigos aceitos por tipo de posição | [Simulador de margem](margin_simulator.md) |
+| `IntegrationsB3Error` | base dos erros | [Erros](errors.md) |
+| `RequestError` | chamada recusada ou sem resposta | [Erros](errors.md) |
+| `AuthenticationError` | credencial recusada | [Erros](errors.md) |
+| `SimulationError` | carteira que o simulador não calculou | [Erros](errors.md) |
