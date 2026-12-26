@@ -31,7 +31,7 @@ with open_session(user, password=password, participant="0001", category="01") as
 pede o segundo fator a alguns usuários e a outros não.** Se não pedir, a função segue sozinha; se pedir,
 uma pessoa o digita nessa janela, em até `login_timeout` segundos (300 por padrão), e sem ninguém na
 frente o resultado é `AuthenticationError`. Para quem não passa pelo segundo fator, `headless=True` abre o
-Chrome sem janela; esse modo ainda não foi testado no portal real. Ao sair do bloco ela encerra a sessão no portal,
+Chrome sem janela. Ao sair do bloco ela encerra a sessão no portal,
 mesmo depois de um erro; se isso falhar, emite um `RuntimeWarning` e fecha o navegador.
 
 `download_rcf` baixa o relatório que o portal mostra por padrão, o mais recente, e devolve o caminho do
