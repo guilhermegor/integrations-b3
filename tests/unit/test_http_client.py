@@ -112,3 +112,55 @@ def test_request_json_ignores_netrc(*, tmp_path: Path, monkeypatch: pytest.Monke
     cls_call = responses.get(_STR_URL, body="{}")
     request_json("GET", str_url=_STR_URL, float_timeout=1.0)
     assert "Authorization" not in cls_call.calls[0].request.headers
+
+
+@pytest.mark.parametrize(
+    ("obj_body", "str_sent"),
+    [
+        ({"value": Decimal("0.1000000000000000055")}, '{"value": 0.1000000000000000055}'),
+        ([Decimal("10.50")], "[10.50]"),
+        ({"a": [{"b": Decimal("1E+3")}]}, '{"a": [{"b": 1000}]}'),
+        ({"value": Decimal("-1E-7")}, '{"value": -0.0000001}'),
+        ({"text": "10.5", "flag": True}, '{"text": "10.5", "flag": true}'),
+    ],
+)
+@responses.activate
+def test_request_json_body_writes_each_decimal_digit(*, obj_body: object, str_sent: str) -> None:
+    """A ``Decimal`` is sent as a number with the same digits, never through a float.
+
+    Parameters
+    ----------
+    obj_body : object
+        The body.
+    str_sent : str
+        Exact text on the wire.
+    """
+    cls_call = responses.post(_STR_URL, body="{}")
+    request_json("POST", str_url=_STR_URL, float_timeout=1.0, json_body=obj_body)
+    assert cls_call.calls[0].request.body == str_sent.encode()
+
+
+@pytest.mark.parametrize("obj_value", [Decimal("NaN"), Decimal("Infinity"), object()])
+def test_request_json_body_that_json_cannot_hold_raises(*, obj_value: object) -> None:
+    """Nothing is sent when a value has no JSON form.
+
+    Parameters
+    ----------
+    obj_value : object
+        The value.
+    """
+    with pytest.raises(TypeError, match="cannot hold"):
+        request_json("POST", str_url=_STR_URL, float_timeout=1.0, json_body=[obj_value])
+
+
+@responses.activate
+def test_request_json_refusal_masks_the_secrets_before_cutting() -> None:
+    """A secret B3 echoes never reaches the message, not even cut in half."""
+    responses.get(_STR_URL, body=f"{'x' * 290} planted-secret-token", status=401)
+    with pytest.raises(AuthenticationError, match=r"x \*\*\*$"):
+        request_json(
+            "GET",
+            str_url=_STR_URL,
+            float_timeout=1.0,
+            tuple_secrets=("planted-secret-token",),
+        )
