@@ -38,6 +38,7 @@ mesmo depois de um erro; se isso falhar, emite um `RuntimeWarning` e fecha o nav
 CSV.
 
 - O portal prende o participante ao login: quem opera dois abre duas sessões, uma depois da outra.
+- Chame `download_rcf` uma vez por sessão.
 - Um arquivo que já existe na pasta nunca é substituído: levanta `FileExistsError`. Use uma pasta para
   cada participante.
 - O usuário precisa ter um único sistema na tela inicial do portal; com mais de um, levanta `PortalError`.

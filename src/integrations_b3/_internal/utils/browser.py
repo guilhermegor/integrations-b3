@@ -42,7 +42,14 @@ def to_milliseconds(float_seconds: float) -> float:
     -------
     float
         Milliseconds.
+
+    Raises
+    ------
+    ValueError
+        If it is not positive; Playwright reads zero as no limit.
     """
+    if float_seconds <= 0:
+        raise ValueError("a timeout must be positive")
     return float_seconds * _INT_MILLISECONDS
 
 

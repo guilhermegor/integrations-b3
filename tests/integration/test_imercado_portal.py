@@ -329,6 +329,28 @@ def test_open_session_warns_when_the_portal_refuses_the_logout(
         _download(tmp_path)
 
 
+def test_open_session_without_a_login_page_does_not_log_out(
+    *, cls_portal: _FakePortal, tmp_path: Path
+) -> None:
+    """Nothing was typed, so there is no session to end.
+
+    Parameters
+    ----------
+    cls_portal : _FakePortal
+        The invented portal.
+    tmp_path : pathlib.Path
+        Where to save.
+    """
+    cls_portal.list_visits.clear()
+    cls_portal.answer = lambda cls_route: (
+        cls_portal.list_visits.append(cls_route.request.url),
+        cls_route.abort("namenotresolved"),
+    )
+    with pytest.raises(PortalError):
+        _download(tmp_path)
+    assert not any("startSLO" in str_url for str_url in cls_portal.list_visits)
+
+
 def test_download_rcf_never_replaces_a_file(*, cls_portal: _FakePortal, tmp_path: Path) -> None:
     """The name does not say the participant, so the other report could be lost.
 
@@ -353,7 +375,11 @@ def test_package_root_works_without_the_extra() -> None:
         "print('integrations_b3.imercado.portal' in sys.modules)"
     )
     cls_run = subprocess.run(  # noqa: S603 -- constant code
-        [sys.executable, "-c", str_code], capture_output=True, encoding="utf-8", check=True
+        [sys.executable, "-c", str_code],
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
+        cwd=Path(browser.__file__).parents[3],
     )
     assert cls_run.stdout.strip() == "False"
 

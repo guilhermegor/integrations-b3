@@ -95,6 +95,8 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
         factor.
     PortalError
         If another step does not complete.
+    ValueError
+        If a timeout is not positive.
 
     Warns
     -----
@@ -107,6 +109,8 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
        section 3.1.
     """
     with open_page(timeout, bool_headless=headless) as cls_page:
+        with portal_step("open the login page"):
+            cls_page.goto(_STR_APPS_URL)
         try:
             _submit_login(cls_page, str_user=user, str_password=password)
             _wait_login(cls_page, float_timeout=login_timeout)
@@ -122,6 +126,7 @@ def download_rcf(session: PortalSession, *, directory: Path) -> Path:
     """Download the fund capital risk CSV the portal shows by default, the latest one.
 
     The file is read before it is saved, so a broken or empty report never reaches ``directory``.
+    Call it once for each session: the page stays on the report.
 
     Parameters
     ----------
@@ -163,9 +168,31 @@ def download_rcf(session: PortalSession, *, directory: Path) -> Path:
         raise PortalError("download the report", reason="the file has no fund")
     directory.mkdir(parents=True, exist_ok=True)
     path_report = directory / str_name
-    with path_report.open("xb") as cls_file:
-        cls_file.write(path_temporary.read_bytes())
+    _save(path_temporary.read_bytes(), path_report=path_report)
     return path_report
+
+
+@type_checker
+def _save(bytes_report: bytes, *, path_report: Path) -> None:
+    """Write a new file, under its final name only when it is complete.
+
+    Parameters
+    ----------
+    bytes_report : bytes
+        Content.
+    path_report : pathlib.Path
+        The file.
+
+    Raises
+    ------
+    FileExistsError
+        If the file already exists.
+    """
+    if path_report.exists():
+        raise FileExistsError(path_report)
+    path_partial = path_report.with_name(f"{path_report.name}.partial")
+    path_partial.write_bytes(bytes_report)
+    path_partial.rename(path_report)
 
 
 @type_checker
@@ -175,14 +202,12 @@ def _submit_login(cls_page: Page, *, str_user: str, str_password: str) -> None:
     Parameters
     ----------
     cls_page : Page
-        A blank page.
+        The login page.
     str_user : str
         User of the portal.
     str_password : str
         Password of the portal.
     """
-    with portal_step("open the login page"):
-        cls_page.goto(_STR_APPS_URL)
     with portal_step("type the user and the password"):
         cls_page.locator("#username").fill(str_user)
         cls_page.locator("#password").fill(str_password)
