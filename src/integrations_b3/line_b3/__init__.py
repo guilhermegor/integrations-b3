@@ -66,24 +66,6 @@ from integrations_b3.line_b3.symbol import (
 from integrations_b3.line_b3.system_event import (
     fetch_system_events,
 )
-from integrations_b3.line_b3.trader import (
-    delete_trader_forward_balance,
-    delete_trader_limits,
-    delete_trader_markets,
-    delete_trader_spxi,
-    fetch_trader,
-    fetch_trader_codes,
-    fetch_trader_forward_balance,
-    fetch_trader_limits,
-    fetch_trader_markets,
-    fetch_trader_spxi,
-    fetch_traders,
-    register_trader,
-    register_trader_forward_balance,
-    register_trader_limits,
-    register_trader_markets,
-    register_trader_spxi,
-)
 
 
 __all__ = [
@@ -93,10 +75,6 @@ __all__ = [
     "delete_risk_profile_limits",
     "delete_risk_profile_markets",
     "delete_risk_profile_spxi",
-    "delete_trader_forward_balance",
-    "delete_trader_limits",
-    "delete_trader_markets",
-    "delete_trader_spxi",
     "fetch_alert_settings",
     "fetch_authorized_market_groups",
     "fetch_current_positions",
@@ -120,13 +98,6 @@ __all__ = [
     "fetch_symbol",
     "fetch_symbols",
     "fetch_system_events",
-    "fetch_trader",
-    "fetch_trader_codes",
-    "fetch_trader_forward_balance",
-    "fetch_trader_limits",
-    "fetch_trader_markets",
-    "fetch_trader_spxi",
-    "fetch_traders",
     "fetch_user",
     "LineSession",
     "open_session",
@@ -140,10 +111,5 @@ __all__ = [
     "register_risk_profile_spxi",
     "register_risk_profile_tmox",
     "register_risk_profiles",
-    "register_trader",
-    "register_trader_forward_balance",
-    "register_trader_limits",
-    "register_trader_markets",
-    "register_trader_spxi",
     "update_alert_setting",
 ]
