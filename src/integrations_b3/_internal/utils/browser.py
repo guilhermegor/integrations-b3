@@ -68,13 +68,15 @@ def portal_step(str_step: str) -> Generator[None]:
 
 @contextmanager
 @type_checker
-def open_page(float_timeout: float) -> Generator[Page]:
-    """Open a visible Chrome with an empty profile, and close it at the end.
+def open_page(float_timeout: float, *, bool_headless: bool) -> Generator[Page]:
+    """Open Chrome with an empty profile, and close it at the end.
 
     Parameters
     ----------
     float_timeout : float
         Seconds each action can take.
+    bool_headless : bool
+        Open without a window.
 
     Yields
     ------
@@ -91,7 +93,7 @@ def open_page(float_timeout: float) -> Generator[Page]:
         cls_playwright = cls_manager.start()
     try:
         with portal_step("open Chrome, which must be installed"):
-            cls_browser = _launch(cls_playwright)
+            cls_browser = _launch(cls_playwright, bool_headless=bool_headless)
             cls_context = cls_browser.new_context()
             cls_context.set_default_timeout(to_milliseconds(float_timeout))
             cls_page = cls_context.new_page()
@@ -101,17 +103,19 @@ def open_page(float_timeout: float) -> Generator[Page]:
 
 
 @type_checker
-def _launch(cls_playwright: Playwright) -> Browser:
-    """Start the installed Chrome with a window, where a person can type a second factor.
+def _launch(cls_playwright: Playwright, *, bool_headless: bool) -> Browser:
+    """Start the installed Chrome.
 
     Parameters
     ----------
     cls_playwright : playwright.sync_api.Playwright
         The running driver.
+    bool_headless : bool
+        Start without a window.
 
     Returns
     -------
     playwright.sync_api.Browser
         The browser.
     """
-    return cls_playwright.chromium.launch(channel="chrome", headless=False)
+    return cls_playwright.chromium.launch(channel="chrome", headless=bool_headless)

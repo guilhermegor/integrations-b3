@@ -69,6 +69,7 @@ class _FakePortal:
         self.dict_pages = dict(_DICT_PAGES)
         self.str_report = _STR_HEADER + _STR_ROW
         self.list_visits: list[str] = []
+        self.list_headless: list[bool] = []
 
     def answer(self, cls_route: Route) -> None:
         """Serve a page of the invented portal instead of the real address.
@@ -83,19 +84,22 @@ class _FakePortal:
         str_body = self.dict_pages.get(str_path, "").replace("REPORT", self.str_report)
         cls_route.fulfill(content_type="text/html; charset=utf-8", body=str_body)
 
-    def launch(self, cls_playwright: Playwright) -> Browser:
+    def launch(self, cls_playwright: Playwright, *, bool_headless: bool) -> Browser:
         """Open Chrome without a window, with every request sent to this portal.
 
         Parameters
         ----------
         cls_playwright : playwright.sync_api.Playwright
             The running driver.
+        bool_headless : bool
+            What the package asked for; recorded, and never obeyed.
 
         Returns
         -------
         playwright.sync_api.Browser
             The browser.
         """
+        self.list_headless.append(bool_headless)
         cls_browser = cls_playwright.chromium.launch(channel="chrome", headless=True)
         cls_browser.new_context = partial(self.open_context, cls_browser.new_context)
         return cls_browser
@@ -137,13 +141,15 @@ def cls_portal(monkeypatch: pytest.MonkeyPatch) -> _FakePortal:
     return cls_fake
 
 
-def _download(path_dir: Path) -> Path:
+def _download(path_dir: Path, *, bool_headless: bool = False) -> Path:
     """Run the whole flow with short timeouts.
 
     Parameters
     ----------
     path_dir : pathlib.Path
         Where to save.
+    bool_headless : bool, optional
+        Ask for Chrome without a window.
 
     Returns
     -------
@@ -155,6 +161,7 @@ def _download(path_dir: Path) -> Path:
         password=_STR_PASSWORD,
         participant="0001",
         category="01",
+        headless=bool_headless,
         login_timeout=5.0,
         timeout=5.0,
     ) as cls_session:
@@ -176,6 +183,25 @@ def test_download_rcf_saves_the_report_with_the_name_of_the_portal(
     path_report = _download(tmp_path / "new")
     str_expected = cls_portal.str_report.replace("\\n", "\n")
     assert (path_report.name, path_report.read_bytes().decode()) == ("report.csv", str_expected)
+
+
+@pytest.mark.parametrize("bool_headless", [False, True])
+def test_open_session_opens_chrome_as_asked(
+    *, cls_portal: _FakePortal, tmp_path: Path, bool_headless: bool
+) -> None:
+    """The choice of the caller reaches Chrome.
+
+    Parameters
+    ----------
+    cls_portal : _FakePortal
+        The invented portal.
+    tmp_path : pathlib.Path
+        Where to save.
+    bool_headless : bool
+        Without a window or with one.
+    """
+    _download(tmp_path, bool_headless=bool_headless)
+    assert cls_portal.list_headless == [bool_headless]
 
 
 def test_open_session_logs_out_after_the_download(

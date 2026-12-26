@@ -54,12 +54,13 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
     password: str,
     participant: str,
     category: str,
+    headless: bool = False,
     login_timeout: float = 300.0,
     timeout: float = 60.0,
 ) -> Generator[PortalSession]:
     """Log in to the portal, and log out at the end even after an error.
 
-    Chrome opens with a window and an empty profile. The portal asks some users for a second factor
+    Chrome opens with an empty profile. The portal asks some users for a second factor
     [1]_, which a person types in that window; for the others the login goes on by itself. The
     portal ties the participant to the login, so a user with two participants opens two sessions,
     one after the other.
@@ -74,8 +75,10 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
         Participant code, as listed by the portal.
     category : str
         Category code of the participant, as listed by the portal.
+    headless : bool, optional
+        Open Chrome without a window. Only for a user the portal does not ask for a second factor.
     login_timeout : float, optional
-        Seconds to wait for the person to finish the login.
+        Seconds to wait for the login to finish, by itself or by the person.
     timeout : float, optional
         Seconds each of the other steps can take.
 
@@ -102,7 +105,7 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
     .. [1] B3. *Manual operacional iMercado Risco de Capital de Fundo*, updated 2024-12-04,
        section 3.1.
     """
-    with open_page(timeout) as cls_page:
+    with open_page(timeout, bool_headless=headless) as cls_page:
         _submit_login(cls_page, str_user=user, str_password=password)
         _wait_login(cls_page, float_timeout=login_timeout)
         try:
