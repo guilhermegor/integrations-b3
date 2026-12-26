@@ -25,7 +25,7 @@ def fetch_risk_entity(
     session : LineSession
         An open session.
     filters : Mapping[str, str] or None, optional
-        Query string; the keys known are nothing the guide names.
+        Query string; the guide names no key.
 
     Returns
     -------
@@ -58,7 +58,7 @@ def fetch_risk_instrument(
     session : LineSession
         An open session.
     filters : Mapping[str, str] or None, optional
-        Query string; the keys known are nothing the guide names.
+        Query string; the guide names no key.
 
     Returns
     -------
@@ -91,7 +91,7 @@ def fetch_risk_trade_entity(
     session : LineSession
         An open session.
     filters : Mapping[str, str] or None, optional
-        Query string; the keys known are nothing the guide names.
+        Query string; the guide names no key.
 
     Returns
     -------
@@ -124,7 +124,7 @@ def fetch_risk_trade_instrument(
     session : LineSession
         An open session.
     filters : Mapping[str, str] or None, optional
-        Query string; the keys known are nothing the guide names.
+        Query string; the guide names no key.
 
     Returns
     -------

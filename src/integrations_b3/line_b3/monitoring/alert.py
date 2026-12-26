@@ -56,7 +56,7 @@ def fetch_last_alerts(
     session : LineSession
         An open session.
     filters : Mapping[str, str] or None, optional
-        Query string; the keys known are nothing; the ``stpstone`` client sends ``filterRead``.
+        Query string; the guide names no key; the ``stpstone`` client sends ``filterRead``.
 
     Returns
     -------

@@ -143,7 +143,7 @@ def fetch_download(
     session : LineSession
         An open session.
     filters : Mapping[str, str] or None, optional
-        Query string; the keys known are nothing the guide names.
+        Query string; the guide names no key.
 
     Returns
     -------

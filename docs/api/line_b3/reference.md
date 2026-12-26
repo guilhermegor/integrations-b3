@@ -24,6 +24,8 @@ with open_session(
 
 Seção e página são as do [Guia API LINE 5.0](https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf), versão 5, julho de 2026.
 
+O guia v5 **não lista** `fetch_symbols` e `fetch_symbol`: o endereço vem do cliente antigo (`stpstone`).
+
 ### exchange limit
 
 | Função | Chamada | Seção | Página |
