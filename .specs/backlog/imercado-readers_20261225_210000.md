@@ -14,4 +14,5 @@ Offline part of issue #2. The design is `.specs/integrations-b3/design.md` in
 - Positions 198 and 199 of records 18 and 31 are `1` or `2`, not `S` or `N`: sheet
   `YesOrNoIndicator` of B3's `ExternalCodListiMercado_Arquivos_20250801.xlsx` (1 yes, 2 no).
 - `read_imbarq014` was tested only on B3's public example.
-- The date format of `DataReferencia` in the RCF is not confirmed, so two formats are accepted.
+- `read_rcf` read two real files of the portal: `DataReferencia` comes as `dd/mm/yyyy hh:mm:ss`. The
+  ISO format is also accepted.

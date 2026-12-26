@@ -243,7 +243,7 @@ def test_calculate_risk_refusal_without_messages_has_a_generic_reason() -> None:
 
 def test_risk_position_quantity_of_another_type_raises() -> None:
     """A mistyped position is refused when it is built."""
-    with pytest.raises(TypeError, match="ong_quantity value"):
+    with pytest.raises(TypeError, match="(?i)long_quantity"):
         RiskPosition("DI1F29", long_quantity="1")
 
 
