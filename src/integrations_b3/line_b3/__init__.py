@@ -41,7 +41,29 @@ from integrations_b3.line_b3.document import (
     set_document_blocked,
     update_document,
 )
+from integrations_b3.line_b3.participant import (
+    fetch_participant,
+    register_participant,
+)
 from integrations_b3.line_b3.session import open_session
+from integrations_b3.line_b3.trader import (
+    delete_trader_forward_balance,
+    delete_trader_limits,
+    delete_trader_markets,
+    delete_trader_spxi,
+    fetch_trader,
+    fetch_trader_codes,
+    fetch_trader_forward_balance,
+    fetch_trader_limits,
+    fetch_trader_markets,
+    fetch_trader_spxi,
+    fetch_traders,
+    register_trader,
+    register_trader_forward_balance,
+    register_trader_limits,
+    register_trader_markets,
+    register_trader_spxi,
+)
 
 
 __all__ = [
@@ -54,6 +76,10 @@ __all__ = [
     "delete_document_limits",
     "delete_document_markets",
     "delete_document_spxi",
+    "delete_trader_forward_balance",
+    "delete_trader_limits",
+    "delete_trader_markets",
+    "delete_trader_spxi",
     "fetch_account",
     "fetch_account_forward_balance",
     "fetch_account_limits",
@@ -66,6 +92,14 @@ __all__ = [
     "fetch_document_markets",
     "fetch_document_spxi",
     "fetch_documents",
+    "fetch_participant",
+    "fetch_trader",
+    "fetch_trader_codes",
+    "fetch_trader_forward_balance",
+    "fetch_trader_limits",
+    "fetch_trader_markets",
+    "fetch_trader_spxi",
+    "fetch_traders",
     "LineSession",
     "open_session",
     "register_account",
@@ -77,6 +111,12 @@ __all__ = [
     "register_document_limits",
     "register_document_markets",
     "register_document_spxi",
+    "register_participant",
+    "register_trader",
+    "register_trader_forward_balance",
+    "register_trader_limits",
+    "register_trader_markets",
+    "register_trader_spxi",
     "set_document_blocked",
     "update_document",
 ]
