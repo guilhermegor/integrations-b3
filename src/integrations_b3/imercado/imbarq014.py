@@ -32,6 +32,11 @@ _DICT_FLAGS = {"1": True, "2": False, " ": None}
 class _CollateralRecord(metaclass=TypeChecker):
     """Fields that records 18 and 31 share, at the same positions.
 
+    The layout gives ``valued_quantity``, ``distributed_quantity`` and ``blocked_quantity`` nine
+    digits before the decimal point, and B3 cuts the digits above that: in its own example an
+    accepted quantity of 2870147502.59 comes with a valued quantity of 870147502.59. Use
+    ``accepted_quantity`` for a position of a billion units or more.
+
     Attributes
     ----------
     record_type : str
@@ -579,12 +584,33 @@ def _record(str_line: str, *, int_line: int) -> object:
     if str_line[:2] not in dict_records:
         raise LayoutError(f"line {int_line}: unknown record type {str_line[:2]!r}")
     cls_record, tuple_fields = dict_records[str_line[:2]]
+    _check_reserve(str_line[tuple_fields[-1][2] :], int_line=int_line)
     return _build(
         str_line,
         int_line=int_line,
         fn_record=cast("RecordFactory", cls_record),
         tuple_fields=tuple_fields,
     )
+
+
+@type_checker
+def _check_reserve(str_reserve: str, *, int_line: int) -> None:
+    """Refuse a line with text where layout 1.0 has blanks, a sign of another version.
+
+    Parameters
+    ----------
+    str_reserve : str
+        End of the line, after the last field.
+    int_line : int
+        Line of the file, from 1.
+
+    Raises
+    ------
+    LayoutError
+        If it is not blank.
+    """
+    if str_reserve.strip():
+        raise LayoutError(f"line {int_line}: text in the blank reserve of layout 1.0")
 
 
 @type_checker

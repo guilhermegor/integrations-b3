@@ -63,7 +63,7 @@ def test_request_json_body_that_is_not_json_raises() -> None:
 @pytest.mark.parametrize("str_number", ["1e9999999999999999999999", "9" * 5000])
 @responses.activate
 def test_request_json_number_python_cannot_read_raises(*, str_number: str) -> None:
-    """A number out of range is an error of the package, with the status of the answer.
+    """A number out of range is an error of the package.
 
     Parameters
     ----------

@@ -164,14 +164,15 @@ def read_rcf(path: Path) -> tuple[FundCapitalRisk, ...]:
     OSError
         If the file cannot be read.
     """
-    cls_reader = csv.reader(io.StringIO(_text(path), newline=""), delimiter=";", strict=True)
+    str_text = _text(path)
+    cls_reader = csv.reader(io.StringIO(str_text, newline=""), delimiter=";", strict=True)
     try:
         list_header = next(cls_reader, [])
         _check_header(list_header)
+        _check_end(str_text)
         return tuple(
             _row(list_row, int_line=cls_reader.line_num, list_header=list_header)
             for list_row in cls_reader
-            if list_row
         )
     except csv.Error as err:
         raise LayoutError(f"line {cls_reader.line_num}: {err}") from None
@@ -220,6 +221,25 @@ def _check_header(list_header: list[str]) -> None:
     list_missing = [t[0] for t in _TUPLE_COLUMNS if list_header.count(t[0]) != 1]
     if list_missing:
         raise LayoutError(f"line 1: missing or repeated columns {', '.join(list_missing)}")
+
+
+@type_checker
+def _check_end(str_text: str) -> None:
+    """Refuse a file cut in the middle of its last line.
+
+    Parameters
+    ----------
+    str_text : str
+        The whole file.
+
+    Raises
+    ------
+    LayoutError
+        If the last line has no line break, which the portal always writes.
+    """
+    if not str_text.endswith("\n"):
+        int_line = str_text.count("\n") + 1
+        raise LayoutError(f"line {int_line}: no line break at the end, the file may be cut")
 
 
 @type_checker

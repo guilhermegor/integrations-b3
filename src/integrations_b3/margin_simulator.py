@@ -259,7 +259,7 @@ def _json_number(decimal_price: Decimal) -> float:
     """
     float_price = float(decimal_price)
     if not decimal_price.is_finite() or Decimal(repr(float_price)) != decimal_price:
-        raise ValueError(f"price {decimal_price} cannot be sent without changing it")
+        raise ValueError(f"price {decimal_price} cannot be sent exactly, quantize it first")
     return float_price
 
 

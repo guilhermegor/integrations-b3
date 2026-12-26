@@ -244,3 +244,92 @@ def test_read_imbarq014_refuses_a_file_outside_the_layout(
     """
     with pytest.raises(LayoutError, match=str_message):
         read_imbarq014(_write(list_lines, path_dir=tmp_path))
+
+
+@pytest.mark.parametrize(
+    ("str_field", "expected"),
+    [
+        ("record_type", "31"),
+        ("collateral_type_code", "3"),
+        ("instrument_code", "200000153650"),
+        ("instrument_source_code", "8"),
+        ("exchange_code", "BVMF"),
+        ("coverage_purpose_code", "0001"),
+        ("holder_category_code", "CL"),
+        ("collateral_identifier", "PETR4"),
+        ("collateral_number", "0000002021000001729"),
+        ("deposited_quantity", Decimal(10)),
+        ("accepted_quantity", Decimal(10)),
+        ("valued_quantity", Decimal(10)),
+        ("isin", "BRPETRACNPR6"),
+        ("portfolio_code", "23906"),
+        ("collateral_value", Decimal("380.97")),
+        ("clearing_participant_code", "935"),
+        ("clearing_investor_code", "544111635"),
+    ],
+)
+def test_read_imbarq014_reads_the_custodian_holding(
+    *, cls_file: Imbarq014, str_field: str, expected: object
+) -> None:
+    """Values of B3's example, untouched.
+
+    Parameters
+    ----------
+    cls_file : Imbarq014
+        The example.
+    str_field : str
+        Field of the first record 31.
+    expected : object
+        Its value.
+    """
+    assert getattr(cls_file.custodian_holdings[0], str_field) == expected
+
+
+@pytest.mark.parametrize(
+    ("str_field", "expected"),
+    [
+        ("accepted_quantity", Decimal("2870147502.59")),
+        ("valued_quantity", Decimal("870147502.59")),
+    ],
+)
+def test_read_imbarq014_keeps_the_quantity_b3_cut(
+    *, cls_file: Imbarq014, str_field: str, expected: Decimal
+) -> None:
+    """The field is too short for this position, and B3 sends it without the first digit.
+
+    Parameters
+    ----------
+    cls_file : Imbarq014
+        The example.
+    str_field : str
+        Field of the first record 18.
+    expected : Decimal
+        Its value.
+    """
+    assert getattr(cls_file.deposited_collateral[0], str_field) == expected
+
+
+def test_read_imbarq014_value_blocked_has_ten_decimals(tmp_path: Path) -> None:
+    """The layout gives this amount ten decimals, unlike the other amounts.
+
+    Parameters
+    ----------
+    tmp_path : pathlib.Path
+        Where the file is written.
+    """
+    list_lines = _patched(b"000000001234500000000", int_line=2, int_position=366)
+    cls_file = read_imbarq014(_write(list_lines, path_dir=tmp_path))
+    assert cls_file.deposited_collateral[0].value_blocked_for_withdrawal == Decimal("123.45")
+
+
+def test_read_imbarq014_text_in_the_reserve_raises(tmp_path: Path) -> None:
+    """Another version of the layout is not read with the positions of this one.
+
+    Parameters
+    ----------
+    tmp_path : pathlib.Path
+        Where the file is written.
+    """
+    list_lines = _patched(b"X", int_line=2, int_position=417)
+    with pytest.raises(LayoutError, match="line 2: text in the blank reserve"):
+        read_imbarq014(_write(list_lines, path_dir=tmp_path))

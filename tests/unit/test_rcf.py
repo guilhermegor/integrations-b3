@@ -130,6 +130,7 @@ def test_read_rcf_header_only_is_empty(tmp_path: Path) -> None:
     ("tuple_lines", "str_message"),
     [
         ((), "line 1: missing or repeated columns DataReferencia"),
+        ((_STR_HEADER, "", _STR_ROW), "line 2: 0 columns"),
         (
             (f"{_STR_HEADER};CodigoCorretora", f"{_STR_ROW};0008"),
             "line 1: missing or repeated columns CodigoCorretora",
@@ -191,4 +192,18 @@ def test_read_rcf_another_encoding_after_a_byte_order_mark_names_the_line(tmp_pa
     path_file = tmp_path / "rcf.csv"
     path_file.write_bytes(f"{_STR_HEADER}\r\n".encode("utf-8-sig") + b"\xff")
     with pytest.raises(LayoutError, match="line 2: not UTF-8"):
+        read_rcf(path_file)
+
+
+def test_read_rcf_file_cut_in_the_last_line_raises(tmp_path: Path) -> None:
+    """A cut amount is never returned as if it were whole.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Where the file is written.
+    """
+    path_file = tmp_path / "rcf.csv"
+    path_file.write_text(f"{_STR_HEADER}\n{_STR_ROW[:-4]}", encoding="utf-8")
+    with pytest.raises(LayoutError, match="line 2: no line break"):
         read_rcf(path_file)

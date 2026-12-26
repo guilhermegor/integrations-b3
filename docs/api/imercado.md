@@ -37,7 +37,13 @@ Cada registro traz todos os campos do layout, menos a reserva em branco; a docst
 diz o campo do layout correspondente. Códigos são `str`; os indicadores `1`/`2` do arquivo (lista
 `YesOrNoIndicator` da B3) viram `True`/`False`, e em branco, `None`.
 
-É recusada a linha sem 1.000 caracteres, o tipo de registro desconhecido, a falta de header ou de
+> **Quantidades cortadas pela B3.** Em `valued_quantity`, `distributed_quantity` e
+> `blocked_quantity`, o layout só reserva nove dígitos antes da vírgula, e a B3 corta o que passa
+> disso. No próprio exemplo dela, uma quantidade aceita de 2.870.147.502,59 vem com quantidade
+> valorizada de 870.147.502,59. O corte já vem no arquivo; para posições a partir de um bilhão de
+> unidades, use `accepted_quantity`.
+
+É recusada a linha sem 1.000 caracteres, com texto na reserva em branco, o tipo de registro desconhecido, a falta de header ou de
 trailer, o total do trailer diferente do número de linhas de detalhe e número, data, sinal ou
 indicador malformado.
 
@@ -52,4 +58,6 @@ quando o arquivo só tem o cabeçalho.
 - O mesmo fundo pode ter várias linhas, uma por corretora; todas são devolvidas.
 - `risk_without_principal` mantém o sinal: perda é negativa.
 - Códigos e CNPJs são `str`, então os zeros à esquerda permanecem.
+- O arquivo precisa terminar com quebra de linha, como o portal grava: sem ela, a última linha pode
+  estar cortada. O CSV não traz total de linhas, então a falta de linhas inteiras não é percebida.
 - A data é aceita como `dd/mm/aaaa` ou `aaaa-mm-dd`, com ou sem hora (descartada).
