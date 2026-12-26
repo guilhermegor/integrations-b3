@@ -331,3 +331,20 @@ def test_send_write_that_fails_is_sent_once(*, obj_answer: object, int_status: i
             body={"value": Decimal("1.5")},
         )
     assert cls_write.call_count == 1
+
+
+@pytest.mark.parametrize("body", [[], {}])
+def test_send_refuses_a_delete_with_an_empty_body(
+    *, line_session: LineSession, body: list[dict[str, object]] | dict[str, object]
+) -> None:
+    """Nothing is sent: B3 might read it as the removal of everything.
+
+    Parameters
+    ----------
+    line_session : LineSession
+        An open session.
+    body : list[dict[str, object]] or dict[str, object]
+        An empty body.
+    """
+    with pytest.raises(ValueError, match="names nothing to remove"):
+        _send(line_session, str_method="DELETE", str_path="/v1.0/account/1/lmt/spxi", body=body)

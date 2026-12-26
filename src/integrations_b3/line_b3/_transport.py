@@ -120,11 +120,14 @@ def _send(
 
     Raises
     ------
+    ValueError
+        If a ``DELETE`` has an empty body.
     AuthenticationError
         If the session is closed, or B3 refuses the token.
     RequestError
         If there is no answer, B3 refuses the call or the answer is not JSON.
     """
+    _refuse_empty_delete(str_method, body=body)
     _require_open(session)
     _renew_if_expiring(session)
     return request_json(
@@ -215,6 +218,28 @@ def _quote_code(code: str | int) -> str:
     if str_code.strip() in _SET_UNSAFE_CODES:
         raise ValueError(f"an identifier cannot be {str_code!r}")
     return quote(str_code, safe="")
+
+
+@type_checker
+def _refuse_empty_delete(
+    str_method: str, *, body: Mapping[str, object] | Sequence[Mapping[str, object]] | None
+) -> None:
+    """Refuse a removal that names nothing, because B3 might read it as everything.
+
+    Parameters
+    ----------
+    str_method : str
+        HTTP method.
+    body : Mapping[str, object] or Sequence[Mapping[str, object]] or None
+        JSON body; ``None`` for the removals that take none.
+
+    Raises
+    ------
+    ValueError
+        If the body of a ``DELETE`` is empty.
+    """
+    if str_method == "DELETE" and body is not None and not body:
+        raise ValueError("a removal with an empty body names nothing to remove")
 
 
 @type_checker

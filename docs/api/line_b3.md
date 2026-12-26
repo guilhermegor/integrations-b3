@@ -53,6 +53,7 @@ with open_session(
 - `filters` vira a query string (seção 2.1 do guia).
 - `body` é enviado como JSON. Use `Decimal` nos valores: cada dígito é escrito como está, sem
   passar por `float`.
+- Remover instrumentos com `body` vazio levanta `ValueError`: a B3 poderia entender como remover todos.
 - Um identificador vazio, `.` ou `..` levanta `ValueError` antes de qualquer chamada, porque
   endereçaria a coleção inteira ou outro recurso. Os demais caracteres são codificados.
 - O pacote não repete o texto de erro da B3 no login e na renovação, porque ele pode conter as

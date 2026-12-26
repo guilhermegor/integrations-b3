@@ -484,7 +484,7 @@ def delete_account_spxi(
     Raises
     ------
     ValueError
-        If an identifier is blank or a dot segment.
+        If an identifier is blank or a dot segment, or the body is empty.
     TypeError
         If the body holds a value JSON cannot take.
     AuthenticationError
