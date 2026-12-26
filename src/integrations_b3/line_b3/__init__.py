@@ -23,6 +23,21 @@ from integrations_b3.line_b3.account import (
     register_account_markets,
     register_account_spxi,
 )
+from integrations_b3.line_b3.alert import (
+    fetch_last_alerts,
+)
+from integrations_b3.line_b3.alert_setting import (
+    delete_alert_setting,
+    fetch_alert_settings,
+    register_alert_setting,
+    update_alert_setting,
+)
+from integrations_b3.line_b3.auxiliary import (
+    fetch_entity_types,
+    fetch_metric_types,
+    fetch_profile_types,
+    fetch_user,
+)
 from integrations_b3.line_b3.document import (
     delete_document_forward_balance,
     delete_document_limits,
@@ -41,9 +56,19 @@ from integrations_b3.line_b3.document import (
     set_document_blocked,
     update_document,
 )
+from integrations_b3.line_b3.exchange_limit import (
+    fetch_authorized_market_groups,
+    fetch_exchange_limits,
+    fetch_group_instruments,
+)
 from integrations_b3.line_b3.participant import (
     fetch_participant,
     register_participant,
+)
+from integrations_b3.line_b3.position import (
+    fetch_current_positions,
+    fetch_position_history,
+    fetch_position_rank,
 )
 from integrations_b3.line_b3.risk_profile import (
     delete_risk_profile,
@@ -69,6 +94,13 @@ from integrations_b3.line_b3.risk_profile import (
     register_risk_profiles,
 )
 from integrations_b3.line_b3.session import open_session
+from integrations_b3.line_b3.symbol import (
+    fetch_symbol,
+    fetch_symbols,
+)
+from integrations_b3.line_b3.system_event import (
+    fetch_system_events,
+)
 from integrations_b3.line_b3.trader import (
     delete_trader_forward_balance,
     delete_trader_limits,
@@ -95,6 +127,7 @@ __all__ = [
     "delete_account_markets",
     "delete_account_metric_limit",
     "delete_account_spxi",
+    "delete_alert_setting",
     "delete_document_forward_balance",
     "delete_document_limits",
     "delete_document_markets",
@@ -114,13 +147,24 @@ __all__ = [
     "fetch_account_markets",
     "fetch_account_spxi",
     "fetch_accounts",
+    "fetch_alert_settings",
+    "fetch_authorized_market_groups",
+    "fetch_current_positions",
     "fetch_document",
     "fetch_document_forward_balance",
     "fetch_document_limits",
     "fetch_document_markets",
     "fetch_document_spxi",
     "fetch_documents",
+    "fetch_entity_types",
+    "fetch_exchange_limits",
+    "fetch_group_instruments",
+    "fetch_last_alerts",
+    "fetch_metric_types",
     "fetch_participant",
+    "fetch_position_history",
+    "fetch_position_rank",
+    "fetch_profile_types",
     "fetch_risk_profile",
     "fetch_risk_profile_entities",
     "fetch_risk_profile_forward_balance",
@@ -129,6 +173,9 @@ __all__ = [
     "fetch_risk_profile_spxi",
     "fetch_risk_profile_tmox",
     "fetch_risk_profiles",
+    "fetch_symbol",
+    "fetch_symbols",
+    "fetch_system_events",
     "fetch_trader",
     "fetch_trader_codes",
     "fetch_trader_forward_balance",
@@ -136,6 +183,7 @@ __all__ = [
     "fetch_trader_markets",
     "fetch_trader_spxi",
     "fetch_traders",
+    "fetch_user",
     "LineSession",
     "open_session",
     "register_account",
@@ -143,6 +191,7 @@ __all__ = [
     "register_account_limits",
     "register_account_markets",
     "register_account_spxi",
+    "register_alert_setting",
     "register_document_forward_balance",
     "register_document_limits",
     "register_document_markets",
@@ -162,5 +211,6 @@ __all__ = [
     "register_trader_markets",
     "register_trader_spxi",
     "set_document_blocked",
+    "update_alert_setting",
     "update_document",
 ]
