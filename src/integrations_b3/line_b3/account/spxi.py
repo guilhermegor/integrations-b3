@@ -1,0 +1,105 @@
+"""Potential buy and sell balance per instrument (``spxi``: SPCI and SPVI).
+
+References
+----------
+.. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, section 5.4.
+   https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
+.. [2] B3. *LiNe - Manual Conceitual*, 24/07/2026, section 5.1.1, p. 23.
+   https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from integrations_b3._internal.utils.typing import type_checker
+from integrations_b3.line_b3._bodies import (
+    SpxiLmt,
+    _checked_bodies,
+)
+from integrations_b3.line_b3._transport import LineSession, _fetch_list, _quote_code, _send
+
+
+@type_checker
+def fetch_spxi(session: LineSession, *, account_code: str | int) -> list[object]:
+    """Fetch the ``spxi`` limits of an account.
+
+    Parameters
+    ----------
+    session : LineSession
+        An open session.
+    account_code : str or int
+        Account (``acctId``).
+
+    Returns
+    -------
+    list[object]
+        The answer as B3 sends it.
+
+    Raises
+    ------
+    ValueError
+        If an identifier is blank or a dot segment; nothing is sent.
+    AuthenticationError
+        If the session is closed, or B3 refuses the token.
+    RequestError
+        If there is no answer, B3 refuses the call or the answer is not a list.
+
+    References
+    ----------
+    .. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, section 5.4, p. 22.
+       https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
+    .. [2] B3. *LiNe - Manual Conceitual*, 24/07/2026, section 5.1.1, p. 23.
+       https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf
+    """
+    return _fetch_list(session, str_path=f"/v1.0/account/{_quote_code(account_code)}/lmt/spxi")
+
+
+@type_checker
+def register_spxi(
+    session: LineSession, *, account_code: str | int, limits: Sequence[SpxiLmt]
+) -> object:
+    """Register, change or remove the ``spxi`` limits of an account.
+
+    Parameters
+    ----------
+    session : LineSession
+        An open session.
+    account_code : str or int
+        Account (``acctId``).
+    limits : Sequence[SpxiLmt]
+        At least one, each with every field.
+
+    Returns
+    -------
+    object
+        B3's answer, ``None`` when it is empty.
+
+    Raises
+    ------
+    ValueError
+        If an identifier is blank or a dot segment, or a limit has an unknown, missing or wrong
+        field, or there is none; nothing is sent.
+    AuthenticationError
+        If the session is closed, or B3 refuses the token.
+    RequestError
+        If there is no answer or B3 refuses the call.
+
+    Notes
+    -----
+    A limit is removed by sending it with ``isRemoved`` set to ``True``.
+    Not verified against B3's certification environment.
+
+    References
+    ----------
+    .. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, section 5.4, p. 23.
+       https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
+    .. [2] B3. *LiNe - Manual Conceitual*, 24/07/2026, section 5.1.1, p. 23.
+       https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf
+    """
+    return _send(
+        session,
+        str_method="POST",
+        str_path=f"/v1.0/account/{_quote_code(account_code)}/lmt/spxi",
+        body=_checked_bodies(limits, cls_body=SpxiLmt),
+    )

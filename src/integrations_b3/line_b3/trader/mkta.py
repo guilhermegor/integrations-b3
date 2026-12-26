@@ -1,0 +1,107 @@
+"""Authorized markets (``mkta``, *mercado autorizado*).
+
+References
+----------
+.. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, section 5.5.
+   https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
+.. [2] B3. *LiNe - Manual Conceitual*, 24/07/2026, section 4, p. 20.
+   https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from integrations_b3._internal.utils.typing import type_checker
+from integrations_b3.line_b3._bodies import (
+    MktaLmt,
+    _checked_bodies,
+)
+from integrations_b3.line_b3._transport import LineSession, _fetch_list, _quote_code, _send
+
+
+@type_checker
+def fetch_mkta(session: LineSession, *, trader_id: str | int) -> list[object]:
+    """Fetch the authorized markets of a trader.
+
+    Parameters
+    ----------
+    session : LineSession
+        An open session.
+    trader_id : str or int
+        Trader (``oprnsPrfalPtcptId``).
+
+    Returns
+    -------
+    list[object]
+        The answer as B3 sends it.
+
+    Raises
+    ------
+    ValueError
+        If an identifier is blank or a dot segment; nothing is sent.
+    AuthenticationError
+        If the session is closed, or B3 refuses the token.
+    RequestError
+        If there is no answer, B3 refuses the call or the answer is not a list.
+
+    References
+    ----------
+    .. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, section 5.5, p. 28.
+       https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
+    .. [2] B3. *LiNe - Manual Conceitual*, 24/07/2026, section 4, p. 20.
+       https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf
+    """
+    return _fetch_list(
+        session,
+        str_path=f"/v1.0/operationsProfessionalParticipant/{_quote_code(trader_id)}/lmt/mkta",
+    )
+
+
+@type_checker
+def register_mkta(
+    session: LineSession, *, trader_id: str | int, limits: Sequence[MktaLmt]
+) -> object:
+    """Register the authorized markets of a trader.
+
+    Parameters
+    ----------
+    session : LineSession
+        An open session.
+    trader_id : str or int
+        Trader (``oprnsPrfalPtcptId``).
+    limits : Sequence[MktaLmt]
+        At least one, each with every field.
+
+    Returns
+    -------
+    object
+        B3's answer, ``None`` when it is empty.
+
+    Raises
+    ------
+    ValueError
+        If an identifier is blank or a dot segment, or a limit has an unknown, missing or wrong
+        field, or there is none; nothing is sent.
+    AuthenticationError
+        If the session is closed, or B3 refuses the token.
+    RequestError
+        If there is no answer or B3 refuses the call.
+
+    Notes
+    -----
+    Not verified against B3's certification environment.
+
+    References
+    ----------
+    .. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, section 5.5, p. 29.
+       https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
+    .. [2] B3. *LiNe - Manual Conceitual*, 24/07/2026, section 4, p. 20.
+       https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf
+    """
+    return _send(
+        session,
+        str_method="POST",
+        str_path=f"/v1.0/operationsProfessionalParticipant/{_quote_code(trader_id)}/lmt/mkta",
+        body=_checked_bodies(limits, cls_body=MktaLmt),
+    )

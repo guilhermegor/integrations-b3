@@ -39,6 +39,7 @@ CSV.
 
 - O portal prende o participante ao login: quem opera dois abre duas sessões, uma depois da outra.
 - Chame `download_rcf` uma vez por sessão.
+- `timeout` limita cada passo e o início do download, não o fim: o navegador não oferece esse limite.
 - Um arquivo que já existe na pasta nunca é substituído: levanta `FileExistsError`. Use uma pasta para
   cada participante.
 - O usuário precisa ter um único sistema na tela inicial do portal; com mais de um, levanta `PortalError`.

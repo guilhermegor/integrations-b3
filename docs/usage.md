@@ -63,6 +63,24 @@ with open_session(user, password=password, participant="0001", category="01") as
 
 O extra a instalar e o segundo fator estão na [referência](api/imercado.md).
 
+## LINE 5.0
+
+Com login; o ambiente é obrigatório. Veja a [referência](api/line_b3/index.md), que diz o que ainda não
+foi verificado contra a B3.
+
+```python
+from integrations_b3.line_b3 import account, open_session
+
+with open_session(
+    user,
+    password=password,
+    broker_code="0001",
+    category_code="01",
+    environment="certification",
+) as session:
+    limits = account.fetch_lmt(session, account_code="123")
+```
+
 ## Erros
 
 Todo erro do pacote herda de `integrations_b3.errors.IntegrationsB3Error`:
