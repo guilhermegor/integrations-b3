@@ -38,6 +38,8 @@ CSV.
 - Quem opera mais de um participante chama a função uma vez para cada, na mesma sessão.
 - Os códigos de participante e de categoria são os que o portal lista.
 - O arquivo é lido antes de ser salvo: relatório vazio ou fora do layout levanta erro e não chega à pasta.
+- O endereço do portal só existe em algumas redes, como a do participante. Fora delas o erro é
+  `ERR_NAME_NOT_RESOLVED`.
 - Página que mudou levanta `PortalError` com o nome da etapa em `step`.
 
 ## Margem requerida: dois campos diferentes

@@ -2,12 +2,14 @@
 
 An error of the browser is replaced by :class:`PortalError` with the name of the step. Its own
 text is dropped, because Playwright writes the text it typed, passwords included, in the message.
+Only Chrome's network code is kept, such as ``ERR_NAME_NOT_RESOLVED``.
 """
 
 from __future__ import annotations
 
 from collections.abc import Generator
 from contextlib import contextmanager
+import re
 
 from playwright.sync_api import Browser, Error, Page, Playwright, sync_playwright
 
@@ -58,7 +60,10 @@ def portal_step(str_step: str) -> Generator[None]:
     try:
         yield
     except Error as err:
-        raise PortalError(str_step, reason=type(err).__name__) from None
+        list_codes = re.findall(r"net::(ERR_[A-Z_]+)", str(err))
+        raise PortalError(
+            str_step, reason=", ".join(list_codes[:1]) or type(err).__name__
+        ) from None
 
 
 @contextmanager

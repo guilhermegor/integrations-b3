@@ -268,6 +268,21 @@ def test_open_session_unfinished_login_is_an_authentication_error(
         _download(tmp_path)
 
 
+def test_open_session_names_the_network_error(*, cls_portal: _FakePortal, tmp_path: Path) -> None:
+    """The portal only exists inside some networks, so the reason must be visible.
+
+    Parameters
+    ----------
+    cls_portal : _FakePortal
+        The invented portal.
+    tmp_path : pathlib.Path
+        Where to save.
+    """
+    cls_portal.answer = lambda cls_route: cls_route.abort("namenotresolved")
+    with pytest.raises(PortalError, match="open the login page: ERR_NAME_NOT_RESOLVED"):
+        _download(tmp_path)
+
+
 def test_open_session_never_shows_the_password_in_an_error(
     *, cls_portal: _FakePortal, tmp_path: Path
 ) -> None:
