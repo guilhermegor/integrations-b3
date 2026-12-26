@@ -1,7 +1,7 @@
 # **iMercado**
 
 Módulo `integrations_b3.imercado`: leitura, sem rede, dos arquivos que o iMercado da B3 entrega aos
-participantes.
+participantes. O download no portal fica à parte, em `integrations_b3.imercado.portal`.
 
 > **Veja também:** [Uso](../usage.md) · [Erros](errors.md)
 
@@ -9,6 +9,36 @@ participantes.
 
 Os dois leitores leem o arquivo inteiro ou nenhum dado: qualquer linha fora do layout levanta
 `LayoutError`, com o número da linha. Valores são `Decimal`, sem passar por `float`.
+
+## Download do RCF no portal
+
+Precisa do Google Chrome e do extra `imercado`:
+
+```bash
+pip install "integrations-b3[imercado]"
+```
+
+```python
+from pathlib import Path
+
+from integrations_b3.imercado.portal import download_rcf, open_session
+
+with open_session(user, password=password) as session:
+    path = download_rcf(session, participant="0001", category="01", directory=Path("rcf"))
+```
+
+`open_session` abre uma janela do Chrome com perfil vazio e preenche usuário e senha. **O segundo fator
+é digitado por uma pessoa nessa janela**, em até `login_timeout` segundos (300 por padrão), então a
+função não serve para execução sem ninguém na frente. Ao sair do bloco ela encerra a sessão no portal,
+mesmo depois de um erro; se isso falhar, emite um `RuntimeWarning` e fecha o navegador.
+
+`download_rcf` baixa o relatório que o portal mostra por padrão, o mais recente, e devolve o caminho do
+CSV.
+
+- Quem opera mais de um participante chama a função uma vez para cada, na mesma sessão.
+- Os códigos de participante e de categoria são os que o portal lista.
+- O arquivo é lido antes de ser salvo: relatório vazio ou fora do layout levanta erro e não chega à pasta.
+- Página que mudou levanta `PortalError` com o nome da etapa em `step`.
 
 ## Margem requerida: dois campos diferentes
 

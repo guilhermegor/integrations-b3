@@ -1,0 +1,112 @@
+"""Browser seam: the only module that talks to ``playwright``.
+
+An error of the browser is replaced by :class:`PortalError` with the name of the step. Its own
+text is dropped, because Playwright writes the text it typed, passwords included, in the message.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Generator
+from contextlib import contextmanager
+
+from playwright.sync_api import Browser, Error, Page, Playwright, sync_playwright
+
+from integrations_b3._internal.utils.typing import type_checker
+from integrations_b3.errors import PortalError
+
+
+_INT_MILLISECONDS = 1000
+
+
+@type_checker
+def to_milliseconds(float_seconds: float) -> float:
+    """Convert to the unit Playwright expects.
+
+    Parameters
+    ----------
+    float_seconds : float
+        Seconds.
+
+    Returns
+    -------
+    float
+        Milliseconds.
+    """
+    return float_seconds * _INT_MILLISECONDS
+
+
+@contextmanager
+@type_checker
+def portal_step(str_step: str) -> Generator[None]:
+    """Name the step in any error the browser raises inside the block.
+
+    Parameters
+    ----------
+    str_step : str
+        What the block does.
+
+    Yields
+    ------
+    None
+        Control, once.
+
+    Raises
+    ------
+    PortalError
+        If the browser fails or times out.
+    """
+    try:
+        yield
+    except Error as err:
+        raise PortalError(str_step, reason=type(err).__name__) from None
+
+
+@contextmanager
+@type_checker
+def open_page(float_timeout: float) -> Generator[Page]:
+    """Open a visible Chrome with an empty profile, and close it at the end.
+
+    Parameters
+    ----------
+    float_timeout : float
+        Seconds each action can take.
+
+    Yields
+    ------
+    playwright.sync_api.Page
+        A blank page.
+
+    Raises
+    ------
+    PortalError
+        If the browser does not open.
+    """
+    with portal_step("start the browser driver"):
+        cls_manager = sync_playwright()
+        cls_playwright = cls_manager.start()
+    try:
+        with portal_step("open Chrome, which must be installed"):
+            cls_browser = _launch(cls_playwright)
+            cls_context = cls_browser.new_context()
+            cls_context.set_default_timeout(to_milliseconds(float_timeout))
+            cls_page = cls_context.new_page()
+        yield cls_page
+    finally:
+        cls_playwright.stop()
+
+
+@type_checker
+def _launch(cls_playwright: Playwright) -> Browser:
+    """Start the installed Chrome with a window, because a person types the second factor.
+
+    Parameters
+    ----------
+    cls_playwright : playwright.sync_api.Playwright
+        The running driver.
+
+    Returns
+    -------
+    playwright.sync_api.Browser
+        The browser.
+    """
+    return cls_playwright.chromium.launch(channel="chrome", headless=False)

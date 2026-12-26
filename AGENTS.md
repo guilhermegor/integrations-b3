@@ -41,9 +41,9 @@ publishes for everyone belong to `opendata-b3`. The design is
 ```
 src/integrations_b3/
     margin_simulator.py    # the public CORE simulator
-    imercado/              # readers of files already on disk: imbarq014, rcf
+    imercado/              # readers of files on disk (imbarq014, rcf) and portal, the RCF download
     errors.py              # every error the package raises
-    _internal/utils/       # PRIVATE: http_client (the only user of requests), fields, typing/
+    _internal/utils/       # PRIVATE: http_client (requests), browser (playwright), fields, typing/
 tests/
     unit/  integration/
 ```

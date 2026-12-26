@@ -24,7 +24,7 @@ Clientes Python para os sistemas da B3: LINE 5.0, simulador de margem CORE e iMe
 ## Funcionalidades
 
 - **Simulador de margem CORE:** margem de uma carteira hipotética, sem login.
-- **iMercado:** leitura dos arquivos de Risco de Capital do Fundo e IMBARQ014.
+- **iMercado:** download do Risco de Capital do Fundo no portal e leitura dele e do IMBARQ014.
 - **LINE 5.0** (em desenvolvimento): controle de risco pré-negociação.
 - Valores em `Decimal` e respostas em tipos imutáveis; nenhuma chamada recusada vira dado vazio.
 
@@ -88,6 +88,17 @@ for margin in file.required_margins:
 
 for row in read_rcf(Path("rcf.csv")):
     print(row.account_cnpj, row.risk_without_principal)  # perda é negativa
+```
+
+Download no portal, com o extra `integrations-b3[imercado]` e o Chrome; uma pessoa digita o segundo fator:
+
+```python
+from pathlib import Path
+
+from integrations_b3.imercado.portal import download_rcf, open_session
+
+with open_session(user, password=password) as session:
+    path = download_rcf(session, participant="0001", category="01", directory=Path("rcf"))
 ```
 
 <!-- slug: project-structure -->

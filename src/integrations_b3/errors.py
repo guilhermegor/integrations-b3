@@ -41,5 +41,30 @@ class SimulationError(IntegrationsB3Error):
     """A portfolio the margin simulator did not calculate."""
 
 
+class PortalError(IntegrationsB3Error):
+    """A step of a B3 portal that did not complete.
+
+    Parameters
+    ----------
+    step : str
+        What was being done.
+    reason : str
+        Why it stopped.
+    """
+
+    def __init__(self, step: str, *, reason: str) -> None:
+        """Keep the step next to the message.
+
+        Parameters
+        ----------
+        step : str
+            What was being done.
+        reason : str
+            Why it stopped.
+        """
+        super().__init__(f"{step}: {reason}")
+        self.step = step
+
+
 class LayoutError(IntegrationsB3Error):
     """A file that does not follow its layout; the message names the line and the problem."""
