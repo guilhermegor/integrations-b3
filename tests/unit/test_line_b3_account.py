@@ -1,6 +1,7 @@
-"""Tests of ``line_b3.account``: the exact request of each function and its answer."""
+"""Tests of ``line_b3.account``: the exact request of each function and its refusals."""
 
 from collections.abc import Callable
+from contextlib import suppress
 from decimal import Decimal
 import re
 
@@ -8,24 +9,21 @@ import pytest
 import responses
 
 from integrations_b3.errors import RequestError
-from integrations_b3.line_b3._transport import LineSession
+from integrations_b3.line_b3 import LineSession
 from integrations_b3.line_b3.account import (
-    delete_account_forward_balance,
-    delete_account_limits,
-    delete_account_markets,
-    delete_account_metric_limit,
-    delete_account_spxi,
-    fetch_account,
-    fetch_account_forward_balance,
-    fetch_account_limits,
-    fetch_account_markets,
-    fetch_account_spxi,
-    fetch_accounts,
-    register_account,
-    register_account_forward_balance,
-    register_account_limits,
-    register_account_markets,
-    register_account_spxi,
+    delete_lmt,
+    fetch_all,
+    fetch_brpx,
+    fetch_lmt,
+    fetch_mkta,
+    fetch_spxi,
+    fetch_tmox,
+    register_brpx,
+    register_lmt,
+    register_mkta,
+    register_spxi,
+    register_tmox,
+    set_mode,
 )
 
 
@@ -34,120 +32,182 @@ _RE_ANY = re.compile(r".*")
 
 
 @pytest.mark.parametrize(
-    ("fn_call", "dict_kwargs", "str_method", "str_path", "bytes_body", "str_answer"),
+    (
+        "fn_call",
+        "dict_kwargs",
+        "str_method",
+        "str_path",
+        "bytes_body",
+        "str_content",
+        "str_answer",
+    ),
     [
-        (fetch_accounts, {"filters": {"k": "v w"}}, "GET", "/v1.0/account?k=v+w", None, "[]"),
-        (fetch_account, {"account_code": "a/b 1"}, "GET", "/v1.0/account/a%2Fb%201", None, "{}"),
+        (fetch_all, {"filters": {"k": "v w"}}, "GET", "/v1.0/account?k=v+w", None, None, "[]"),
         (
-            register_account,
-            {"account_code": "a/b 1", "body": [{"value": Decimal("10.50")}]},
+            set_mode,
+            {"account_code": "a/b 1", "is_protected": True, "is_blocked": False},
             "POST",
             "/v1.0/account/a%2Fb%201",
-            b'[{"value": 10.50}]',
+            (b'{"isProtected": true, "isBlocked": false}'),
+            "application/json",
             "",
         ),
         (
-            fetch_account_limits,
+            fetch_lmt,
             {"account_code": "a/b 1"},
             "GET",
             "/v1.0/account/a%2Fb%201/lmt",
             None,
-            "[]",
+            None,
+            "{}",
         ),
         (
-            register_account_limits,
-            {"account_code": "a/b 1", "body": [{"value": Decimal("10.50")}]},
+            register_lmt,
+            {"account_code": "a/b 1", "limits": {"sfd": Decimal("10.50"), "sdpCap": 0}},
             "POST",
             "/v1.0/account/a%2Fb%201/lmt",
-            b'[{"value": 10.50}]',
+            (b'{"sfd": 10.50, "sdpCap": 0}'),
+            "application/json",
             "",
         ),
         (
-            delete_account_limits,
+            delete_lmt,
             {"account_code": "a/b 1"},
             "DELETE",
             "/v1.0/account/a%2Fb%201/lmt",
             None,
+            None,
             "",
         ),
         (
-            fetch_account_markets,
+            fetch_mkta,
             {"account_code": "a/b 1"},
             "GET",
             "/v1.0/account/a%2Fb%201/lmt/mkta",
             None,
+            None,
             "[]",
         ),
         (
-            register_account_markets,
-            {"account_code": "a/b 1", "body": [{"value": Decimal("10.50")}]},
+            register_mkta,
+            {
+                "account_code": "a/b 1",
+                "limits": [
+                    {
+                        "authorized": 3,
+                        "groupId": 70,
+                        "tmoc": Decimal("20.50"),
+                        "tmov": 20,
+                        "brpc": 20,
+                        "brpv": 20,
+                        "spci": 20,
+                        "spvi": 20,
+                    }
+                ],
+            },
             "POST",
             "/v1.0/account/a%2Fb%201/lmt/mkta",
-            b'[{"value": 10.50}]',
+            (
+                b'[{"authorized": 3, "groupId": 70, "tmoc": 20.50, "tmov": 20,'
+                b' "brpc": 20, "brpv": 20, "spci": 20, "spvi": 20}]'
+            ),
+            "application/json",
             "",
         ),
         (
-            delete_account_markets,
-            {"account_code": "a/b 1"},
-            "DELETE",
-            "/v1.0/account/a%2Fb%201/lmt/mkta",
-            None,
-            "",
-        ),
-        (
-            fetch_account_spxi,
+            fetch_spxi,
             {"account_code": "a/b 1"},
             "GET",
             "/v1.0/account/a%2Fb%201/lmt/spxi",
             None,
+            None,
             "[]",
         ),
         (
-            register_account_spxi,
-            {"account_code": "a/b 1", "body": [{"value": Decimal("10.50")}]},
+            register_spxi,
+            {
+                "account_code": "a/b 1",
+                "limits": [
+                    {
+                        "instrumentId": 2877,
+                        "symbol": "XXXX",
+                        "spci": Decimal("20.50"),
+                        "spvi": 20,
+                        "isRemoved": False,
+                    }
+                ],
+            },
             "POST",
             "/v1.0/account/a%2Fb%201/lmt/spxi",
-            b'[{"value": 10.50}]',
+            (
+                b'[{"instrumentId": 2877, "symbol": "XXXX", "spci": 20.50, "sp'
+                b'vi": 20, "isRemoved": false}]'
+            ),
+            "application/json",
             "",
         ),
         (
-            delete_account_spxi,
-            {"account_code": "a/b 1", "body": [{"value": Decimal("10.50")}]},
-            "DELETE",
-            "/v1.0/account/a%2Fb%201/lmt/spxi",
-            b'[{"value": 10.50}]',
-            "",
-        ),
-        (
-            fetch_account_forward_balance,
+            fetch_tmox,
             {"account_code": "a/b 1"},
             "GET",
-            "/v1.0/account/a%2Fb%201/lmt/std",
+            "/v1.0/account/a%2Fb%201/lmt/tmox",
+            None,
             None,
             "[]",
         ),
         (
-            register_account_forward_balance,
-            {"account_code": "a/b 1", "body": [{"value": Decimal("10.50")}]},
+            register_tmox,
+            {
+                "account_code": "a/b 1",
+                "limits": [
+                    {
+                        "instrumentId": 2877,
+                        "symbol": "XXXX",
+                        "tmoc": Decimal("20.50"),
+                        "tmov": 20,
+                        "isRemoved": False,
+                    }
+                ],
+            },
             "POST",
-            "/v1.0/account/a%2Fb%201/lmt/std",
-            b'[{"value": 10.50}]',
+            "/v1.0/account/a%2Fb%201/lmt/tmox",
+            (
+                b'[{"instrumentId": 2877, "symbol": "XXXX", "tmoc": 20.50, "tm'
+                b'ov": 20, "isRemoved": false}]'
+            ),
+            "application/json",
             "",
         ),
         (
-            delete_account_forward_balance,
+            fetch_brpx,
             {"account_code": "a/b 1"},
-            "DELETE",
-            "/v1.0/account/a%2Fb%201/lmt/std",
+            "GET",
+            "/v1.0/account/a%2Fb%201/lmt/brpx",
             None,
-            "",
+            None,
+            "[]",
         ),
         (
-            delete_account_metric_limit,
-            {"account_code": "a/b 1", "metric": 3},
-            "DELETE",
-            "/v2.0/account/a%2Fb%201/lmt?accId=a%2Fb+1&metric=3",
-            None,
+            register_brpx,
+            {
+                "account_code": "a/b 1",
+                "limits": [
+                    {
+                        "instrumentId": 2877,
+                        "symbol": "XXXX",
+                        "brpc": Decimal("20.50"),
+                        "brpv": 30,
+                        "isRemoved": False,
+                    }
+                ],
+            },
+            "POST",
+            "/v1.0/account/a%2Fb%201/lmt/brpx",
+            (
+                b'[{"instrumentId": 2877, "symbol": "XXXX", "brpc": 20.50, "br'
+                b'pv": 30, "isRemoved": false}]'
+            ),
+            "application/json",
             "",
         ),
     ],
@@ -161,9 +221,10 @@ def test_account_function_sends_the_request_of_its_endpoint(  # noqa: PLR0913
     str_method: str,
     str_path: str,
     bytes_body: bytes | None,
+    str_content: str | None,
     str_answer: str,
 ) -> None:
-    """Method, URL, token and body are the ones of the endpoint.
+    """Method, URL, headers and body are the ones of the endpoint.
 
     Parameters
     ----------
@@ -179,6 +240,8 @@ def test_account_function_sends_the_request_of_its_endpoint(  # noqa: PLR0913
         Path and query expected.
     bytes_body : bytes | None
         Body expected.
+    str_content : str | None
+        Content type expected.
     str_answer : str
         What the fake B3 answers.
     """
@@ -189,19 +252,20 @@ def test_account_function_sends_the_request_of_its_endpoint(  # noqa: PLR0913
         cls_request.method,
         cls_request.url,
         cls_request.headers["Authorization"],
+        cls_request.headers.get("Content-Type"),
         cls_request.body,
-    ) == (str_method, f"{_STR_BASE}{str_path}", "Bearer dummy-access", bytes_body)
+    ) == (str_method, f"{_STR_BASE}{str_path}", "Bearer dummy-access", str_content, bytes_body)
 
 
 @pytest.mark.parametrize(
     ("fn_call", "dict_kwargs", "str_answer"),
     [
-        (fetch_accounts, {"filters": {"k": "v w"}}, "{}"),
-        (fetch_account, {"account_code": "a/b 1"}, "[]"),
-        (fetch_account_limits, {"account_code": "a/b 1"}, "{}"),
-        (fetch_account_markets, {"account_code": "a/b 1"}, "{}"),
-        (fetch_account_spxi, {"account_code": "a/b 1"}, "{}"),
-        (fetch_account_forward_balance, {"account_code": "a/b 1"}, "{}"),
+        (fetch_all, {"filters": {"k": "v w"}}, "{}"),
+        (fetch_lmt, {"account_code": "a/b 1"}, "[]"),
+        (fetch_mkta, {"account_code": "a/b 1"}, "{}"),
+        (fetch_spxi, {"account_code": "a/b 1"}, "{}"),
+        (fetch_tmox, {"account_code": "a/b 1"}, "{}"),
+        (fetch_brpx, {"account_code": "a/b 1"}, "{}"),
     ],
 )
 @responses.activate
@@ -223,7 +287,7 @@ def test_account_query_answered_in_another_shape_raises(
     dict_kwargs : dict[str, object]
         Its keyword arguments.
     str_answer : str
-        An answer of the other shape.
+        An answer of another shape.
     """
     responses.add(responses.GET, _RE_ANY, body=str_answer)
     responses.add(responses.POST, _RE_ANY, body=str_answer)
@@ -235,38 +299,80 @@ def test_account_query_answered_in_another_shape_raises(
 @pytest.mark.parametrize(
     "fn_call",
     [
-        lambda session, str_code: fetch_account(session, **{"account_code": str_code}),
-        lambda session, str_code: register_account(
-            session, **{"account_code": str_code, "body": {}}
+        lambda session, str_code: set_mode(
+            session, account_code=str_code, **{"is_protected": True, "is_blocked": False}
         ),
-        lambda session, str_code: fetch_account_limits(session, **{"account_code": str_code}),
-        lambda session, str_code: register_account_limits(
-            session, **{"account_code": str_code, "body": {}}
+        lambda session, str_code: fetch_lmt(session, account_code=str_code, **{}),
+        lambda session, str_code: register_lmt(
+            session, account_code=str_code, **{"limits": {"sfd": Decimal("10.50"), "sdpCap": 0}}
         ),
-        lambda session, str_code: delete_account_limits(session, **{"account_code": str_code}),
-        lambda session, str_code: fetch_account_markets(session, **{"account_code": str_code}),
-        lambda session, str_code: register_account_markets(
-            session, **{"account_code": str_code, "body": {}}
+        lambda session, str_code: delete_lmt(session, account_code=str_code, **{}),
+        lambda session, str_code: fetch_mkta(session, account_code=str_code, **{}),
+        lambda session, str_code: register_mkta(
+            session,
+            account_code=str_code,
+            **{
+                "limits": [
+                    {
+                        "authorized": 3,
+                        "groupId": 70,
+                        "tmoc": Decimal("20.50"),
+                        "tmov": 20,
+                        "brpc": 20,
+                        "brpv": 20,
+                        "spci": 20,
+                        "spvi": 20,
+                    }
+                ]
+            },
         ),
-        lambda session, str_code: delete_account_markets(session, **{"account_code": str_code}),
-        lambda session, str_code: fetch_account_spxi(session, **{"account_code": str_code}),
-        lambda session, str_code: register_account_spxi(
-            session, **{"account_code": str_code, "body": {}}
+        lambda session, str_code: fetch_spxi(session, account_code=str_code, **{}),
+        lambda session, str_code: register_spxi(
+            session,
+            account_code=str_code,
+            **{
+                "limits": [
+                    {
+                        "instrumentId": 2877,
+                        "symbol": "XXXX",
+                        "spci": Decimal("20.50"),
+                        "spvi": 20,
+                        "isRemoved": False,
+                    }
+                ]
+            },
         ),
-        lambda session, str_code: delete_account_spxi(
-            session, **{"account_code": str_code, "body": {}}
+        lambda session, str_code: fetch_tmox(session, account_code=str_code, **{}),
+        lambda session, str_code: register_tmox(
+            session,
+            account_code=str_code,
+            **{
+                "limits": [
+                    {
+                        "instrumentId": 2877,
+                        "symbol": "XXXX",
+                        "tmoc": Decimal("20.50"),
+                        "tmov": 20,
+                        "isRemoved": False,
+                    }
+                ]
+            },
         ),
-        lambda session, str_code: fetch_account_forward_balance(
-            session, **{"account_code": str_code}
-        ),
-        lambda session, str_code: register_account_forward_balance(
-            session, **{"account_code": str_code, "body": {}}
-        ),
-        lambda session, str_code: delete_account_forward_balance(
-            session, **{"account_code": str_code}
-        ),
-        lambda session, str_code: delete_account_metric_limit(
-            session, **{"account_code": str_code, "metric": 1}
+        lambda session, str_code: fetch_brpx(session, account_code=str_code, **{}),
+        lambda session, str_code: register_brpx(
+            session,
+            account_code=str_code,
+            **{
+                "limits": [
+                    {
+                        "instrumentId": 2877,
+                        "symbol": "XXXX",
+                        "brpc": Decimal("20.50"),
+                        "brpv": 30,
+                        "isRemoved": False,
+                    }
+                ]
+            },
         ),
     ],
 )
@@ -286,3 +392,292 @@ def test_account_unsafe_identifier_raises_before_any_call(
     """
     with pytest.raises(ValueError, match="identifier cannot be"):
         fn_call(line_session, str_code)
+
+
+@pytest.mark.parametrize(
+    ("fn_call", "dict_kwargs", "limits"),
+    [
+        (register_lmt, {"account_code": "a/b 1"}, {}),
+        (register_lmt, {"account_code": "a/b 1"}, {"sfdd": 1}),
+        (register_lmt, {"account_code": "a/b 1"}, {"sfd": 1.5}),
+        (register_lmt, {"account_code": "a/b 1"}, {"sfd": Decimal("NaN")}),
+        (register_mkta, {"account_code": "a/b 1"}, []),
+        (
+            register_mkta,
+            {"account_code": "a/b 1"},
+            [
+                {
+                    "authorized": 3,
+                    "groupId": 70,
+                    "tmoc": 20,
+                    "tmov": 20,
+                    "brpc": 20,
+                    "brpv": 20,
+                    "spci": 20,
+                    "spvi": 20,
+                    "planted": 1,
+                }
+            ],
+        ),
+        (
+            register_mkta,
+            {"account_code": "a/b 1"},
+            [
+                {
+                    "authorized": 3,
+                    "groupId": 70,
+                    "tmov": 20,
+                    "brpc": 20,
+                    "brpv": 20,
+                    "spci": 20,
+                    "spvi": 20,
+                }
+            ],
+        ),
+        (
+            register_mkta,
+            {"account_code": "a/b 1"},
+            [
+                {
+                    "authorized": 3,
+                    "groupId": 70,
+                    "tmoc": 1.5,
+                    "tmov": 20,
+                    "brpc": 20,
+                    "brpv": 20,
+                    "spci": 20,
+                    "spvi": 20,
+                }
+            ],
+        ),
+        (
+            register_mkta,
+            {"account_code": "a/b 1"},
+            [
+                {
+                    "authorized": 3,
+                    "groupId": 70,
+                    "tmoc": 20,
+                    "tmov": 20,
+                    "brpc": 20,
+                    "brpv": 20,
+                    "spci": 20,
+                    "spvi": 20,
+                },
+                {
+                    "authorized": 3,
+                    "groupId": 70,
+                    "tmoc": Decimal("Infinity"),
+                    "tmov": 20,
+                    "brpc": 20,
+                    "brpv": 20,
+                    "spci": 20,
+                    "spvi": 20,
+                },
+            ],
+        ),
+        (register_spxi, {"account_code": "a/b 1"}, []),
+        (
+            register_spxi,
+            {"account_code": "a/b 1"},
+            [
+                {
+                    "instrumentId": 2877,
+                    "symbol": "XXXX",
+                    "spci": 20,
+                    "spvi": 20,
+                    "isRemoved": False,
+                    "planted": 1,
+                }
+            ],
+        ),
+        (
+            register_spxi,
+            {"account_code": "a/b 1"},
+            [{"instrumentId": 2877, "symbol": "XXXX", "spvi": 20, "isRemoved": False}],
+        ),
+        (
+            register_spxi,
+            {"account_code": "a/b 1"},
+            [
+                {
+                    "instrumentId": 2877,
+                    "symbol": "XXXX",
+                    "spci": 1.5,
+                    "spvi": 20,
+                    "isRemoved": False,
+                }
+            ],
+        ),
+        (
+            register_spxi,
+            {"account_code": "a/b 1"},
+            [
+                {
+                    "instrumentId": 2877,
+                    "symbol": "XXXX",
+                    "spci": 20,
+                    "spvi": 20,
+                    "isRemoved": False,
+                },
+                {
+                    "instrumentId": 2877,
+                    "symbol": "XXXX",
+                    "spci": Decimal("Infinity"),
+                    "spvi": 20,
+                    "isRemoved": False,
+                },
+            ],
+        ),
+        (register_tmox, {"account_code": "a/b 1"}, []),
+        (
+            register_tmox,
+            {"account_code": "a/b 1"},
+            [
+                {
+                    "instrumentId": 2877,
+                    "symbol": "XXXX",
+                    "tmoc": 20,
+                    "tmov": 20,
+                    "isRemoved": False,
+                    "planted": 1,
+                }
+            ],
+        ),
+        (
+            register_tmox,
+            {"account_code": "a/b 1"},
+            [{"instrumentId": 2877, "symbol": "XXXX", "tmov": 20, "isRemoved": False}],
+        ),
+        (
+            register_tmox,
+            {"account_code": "a/b 1"},
+            [
+                {
+                    "instrumentId": 2877,
+                    "symbol": "XXXX",
+                    "tmoc": 1.5,
+                    "tmov": 20,
+                    "isRemoved": False,
+                }
+            ],
+        ),
+        (
+            register_tmox,
+            {"account_code": "a/b 1"},
+            [
+                {
+                    "instrumentId": 2877,
+                    "symbol": "XXXX",
+                    "tmoc": 20,
+                    "tmov": 20,
+                    "isRemoved": False,
+                },
+                {
+                    "instrumentId": 2877,
+                    "symbol": "XXXX",
+                    "tmoc": Decimal("Infinity"),
+                    "tmov": 20,
+                    "isRemoved": False,
+                },
+            ],
+        ),
+        (register_brpx, {"account_code": "a/b 1"}, []),
+        (
+            register_brpx,
+            {"account_code": "a/b 1"},
+            [
+                {
+                    "instrumentId": 2877,
+                    "symbol": "XXXX",
+                    "brpc": 30,
+                    "brpv": 30,
+                    "isRemoved": False,
+                    "planted": 1,
+                }
+            ],
+        ),
+        (
+            register_brpx,
+            {"account_code": "a/b 1"},
+            [{"instrumentId": 2877, "symbol": "XXXX", "brpv": 30, "isRemoved": False}],
+        ),
+        (
+            register_brpx,
+            {"account_code": "a/b 1"},
+            [
+                {
+                    "instrumentId": 2877,
+                    "symbol": "XXXX",
+                    "brpc": 1.5,
+                    "brpv": 30,
+                    "isRemoved": False,
+                }
+            ],
+        ),
+        (
+            register_brpx,
+            {"account_code": "a/b 1"},
+            [
+                {
+                    "instrumentId": 2877,
+                    "symbol": "XXXX",
+                    "brpc": 30,
+                    "brpv": 30,
+                    "isRemoved": False,
+                },
+                {
+                    "instrumentId": 2877,
+                    "symbol": "XXXX",
+                    "brpc": Decimal("Infinity"),
+                    "brpv": 30,
+                    "isRemoved": False,
+                },
+            ],
+        ),
+    ],
+)
+@responses.activate
+def test_account_refused_limit_is_never_sent(
+    *,
+    line_session: LineSession,
+    fn_call: Callable[..., object],
+    dict_kwargs: dict[str, object],
+    limits: object,
+) -> None:
+    """A typo, a missing field, a float or an empty body stops before the call.
+
+    Parameters
+    ----------
+    line_session : LineSession
+        An open session.
+    fn_call : Callable[..., object]
+        Function under test.
+    dict_kwargs : dict[str, object]
+        Its other arguments.
+    limits : object
+        A body to refuse.
+    """
+    with suppress(ValueError):
+        fn_call(line_session, limits=limits, **dict_kwargs)
+    assert len(responses.calls) == 0
+
+
+@pytest.mark.parametrize(
+    "dict_flags",
+    [{"is_protected": True}, {"is_blocked": True}, {"is_protected": 1, "is_blocked": True}],
+)
+def test_account_set_mode_needs_both_flags_as_bool(
+    *, line_session: LineSession, dict_flags: dict[str, object]
+) -> None:
+    """Neither flag has a default, and only a bool is taken.
+
+    Parameters
+    ----------
+    line_session : LineSession
+        An open session.
+    dict_flags : dict[str, object]
+        Flags given.
+    """
+    with pytest.raises(TypeError, match="is_"):
+        set_mode(line_session, account_code="1", **dict_flags)

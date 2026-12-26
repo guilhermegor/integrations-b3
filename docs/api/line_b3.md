@@ -15,7 +15,7 @@ Módulo `integrations_b3.line_b3`: cliente da API de controle de risco pré-nego
 ## Sessão
 
 ```python
-from integrations_b3.line_b3 import fetch_accounts, open_session
+from integrations_b3.line_b3 import account, open_session
 
 with open_session(
     user,
@@ -24,7 +24,7 @@ with open_session(
     category_code="01",
     environment="certification",
 ) as session:
-    accounts = fetch_accounts(session, filters={"participantCode": "0001", "pnpCode": "01"})
+    accounts = account.fetch_all(session, filters={"participantCode": "0001"})
 ```
 
 `open_session(user, *, password, broker_code, category_code, environment, timeout=30.0)`

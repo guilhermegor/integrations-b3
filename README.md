@@ -106,7 +106,7 @@ Limites no LINE 5.0, com o ambiente escolhido por quem chama (o que falta verifi
 [referência](https://guilhermegor.github.io/integrations-b3/latest/api/line_b3/)):
 
 ```python
-from integrations_b3.line_b3 import fetch_account_limits, open_session
+from integrations_b3.line_b3 import account, open_session
 
 with open_session(
     user,
@@ -115,7 +115,7 @@ with open_session(
     category_code="01",
     environment="certification",
 ) as session:
-    limits = fetch_account_limits(session, account_code="123")
+    limits = account.fetch_lmt(session, account_code="123")
 ```
 
 <!-- slug: project-structure -->

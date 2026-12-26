@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from integrations_b3._internal.line_b3_bodies import (
+from integrations_b3.line_b3._bodies import (
     Lmt,
     SpxiLmt,
     _checked_bodies,

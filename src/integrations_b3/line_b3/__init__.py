@@ -1,28 +1,11 @@
-"""Client of B3's LINE 5.0 pre-trade risk API, one module per resource.
+"""Client of B3's LINE 5.0 pre-trade risk API, one subpackage per subject.
 
-Open a session with :func:`open_session` and pass it as the first argument of every other
-function.
+Open a session with :func:`open_session` and pass it as the first argument of every function of
+the subject packages: ``account``, ``document``, ``trader``, ``risk_profile``, ``participant``,
+``monitoring`` and ``reference``.
 """
 
 from integrations_b3.line_b3._transport import LineSession
-from integrations_b3.line_b3.account import (
-    delete_account_forward_balance,
-    delete_account_limits,
-    delete_account_markets,
-    delete_account_metric_limit,
-    delete_account_spxi,
-    fetch_account,
-    fetch_account_forward_balance,
-    fetch_account_limits,
-    fetch_account_markets,
-    fetch_account_spxi,
-    fetch_accounts,
-    register_account,
-    register_account_forward_balance,
-    register_account_limits,
-    register_account_markets,
-    register_account_spxi,
-)
 from integrations_b3.line_b3.alert import (
     fetch_last_alerts,
 )
@@ -122,11 +105,6 @@ from integrations_b3.line_b3.trader import (
 
 
 __all__ = [
-    "delete_account_forward_balance",
-    "delete_account_limits",
-    "delete_account_markets",
-    "delete_account_metric_limit",
-    "delete_account_spxi",
     "delete_alert_setting",
     "delete_document_forward_balance",
     "delete_document_limits",
@@ -141,12 +119,6 @@ __all__ = [
     "delete_trader_limits",
     "delete_trader_markets",
     "delete_trader_spxi",
-    "fetch_account",
-    "fetch_account_forward_balance",
-    "fetch_account_limits",
-    "fetch_account_markets",
-    "fetch_account_spxi",
-    "fetch_accounts",
     "fetch_alert_settings",
     "fetch_authorized_market_groups",
     "fetch_current_positions",
@@ -186,11 +158,6 @@ __all__ = [
     "fetch_user",
     "LineSession",
     "open_session",
-    "register_account",
-    "register_account_forward_balance",
-    "register_account_limits",
-    "register_account_markets",
-    "register_account_spxi",
     "register_alert_setting",
     "register_document_forward_balance",
     "register_document_limits",
