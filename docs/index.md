@@ -22,4 +22,4 @@ comandos ou calcula sobre as posições enviadas. Os arquivos que a B3 publica p
 |--------|---------|-------|--------|
 | [`margin_simulator`](api/margin_simulator.md) | Simulador de margem CORE | não | disponível |
 | [`imercado`](api/imercado.md) | iMercado: Risco de Capital do Fundo e IMBARQ014 | só no download | disponível |
-| [`line_b3`](api/line_b3.md) | LINE 5.0, controle de risco pré-negociação | sim | disponível, não verificado na certificação |
+| [`line_b3`](api/line_b3/index.md) | LINE 5.0, controle de risco pré-negociação | sim | disponível, não verificado na certificação |

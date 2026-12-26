@@ -11,7 +11,16 @@ nav:
       - Visão geral: api/index.md
       - Simulador de margem: api/margin_simulator.md
       - iMercado: api/imercado.md
-      - LINE 5.0: api/line_b3.md
+      - LINE 5.0:
+          - Sessão e regras: api/line_b3/index.md
+          - Contas: api/line_b3/account.md
+          - Comitentes: api/line_b3/document.md
+          - Operadores: api/line_b3/trader.md
+          - Perfis de risco: api/line_b3/risk_profile.md
+          - Participantes: api/line_b3/participant.md
+          - Monitoramento: api/line_b3/monitoring.md
+          - Referência: api/line_b3/reference.md
+          - Siglas: api/line_b3/siglas.md
       - Erros: api/errors.md
       - Índice de nomes: api/reference.md
   - Projeto:

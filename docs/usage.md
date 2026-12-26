@@ -65,7 +65,7 @@ O extra a instalar e o segundo fator estão na [referência](api/imercado.md).
 
 ## LINE 5.0
 
-Com login; o ambiente é obrigatório. Veja a [referência](api/line_b3.md), que diz o que ainda não
+Com login; o ambiente é obrigatório. Veja a [referência](api/line_b3/index.md), que diz o que ainda não
 foi verificado contra a B3.
 
 ```python

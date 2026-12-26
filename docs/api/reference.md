@@ -35,21 +35,15 @@ As funções do portal precisam do extra `imercado`, então ficam só em
 
 ## LINE 5.0
 
-Importe de `integrations_b3.line_b3`; a página é [LINE 5.0](line_b3.md). `LineSession` é o estado da
-sessão.
+`integrations_b3.line_b3` exporta `open_session` e `LineSession` ([sessão](line_b3/index.md)). As funções ficam
+em um subpacote por assunto.
 
-| Módulo | Nomes |
-|--------|-------|
-| `account` | `delete_account_forward_balance`, `delete_account_limits`, `delete_account_markets`, `delete_account_metric_limit`, `delete_account_spxi`, `fetch_account`, `fetch_account_forward_balance`, `fetch_account_limits`, `fetch_account_markets`, `fetch_account_spxi`, `fetch_accounts`, `register_account`, `register_account_forward_balance`, `register_account_limits`, `register_account_markets`, `register_account_spxi` |
-| `alert` | `fetch_last_alerts` |
-| `alert_setting` | `delete_alert_setting`, `fetch_alert_settings`, `register_alert_setting`, `update_alert_setting` |
-| `auxiliary` | `fetch_entity_types`, `fetch_metric_types`, `fetch_profile_types`, `fetch_user` |
-| `document` | `delete_document_forward_balance`, `delete_document_limits`, `delete_document_markets`, `delete_document_spxi`, `fetch_document`, `fetch_document_forward_balance`, `fetch_document_limits`, `fetch_document_markets`, `fetch_document_spxi`, `fetch_documents`, `register_document_forward_balance`, `register_document_limits`, `register_document_markets`, `register_document_spxi`, `set_document_blocked`, `update_document` |
-| `exchange_limit` | `fetch_authorized_market_groups`, `fetch_exchange_limits`, `fetch_group_instruments` |
-| `participant` | `fetch_participant`, `register_participant` |
-| `position` | `fetch_current_positions`, `fetch_position_history`, `fetch_position_rank` |
-| `risk_profile` | `delete_risk_profile`, `delete_risk_profile_forward_balance`, `delete_risk_profile_limits`, `delete_risk_profile_markets`, `delete_risk_profile_spxi`, `fetch_risk_profile`, `fetch_risk_profile_entities`, `fetch_risk_profile_forward_balance`, `fetch_risk_profile_limits`, `fetch_risk_profile_markets`, `fetch_risk_profile_spxi`, `fetch_risk_profile_tmox`, `fetch_risk_profiles`, `register_risk_profile`, `register_risk_profile_entity`, `register_risk_profile_forward_balance`, `register_risk_profile_limits`, `register_risk_profile_markets`, `register_risk_profile_spxi`, `register_risk_profile_tmox`, `register_risk_profiles` |
-| `session` | `open_session` |
-| `symbol` | `fetch_symbol`, `fetch_symbols` |
-| `system_event` | `fetch_system_events` |
-| `trader` | `delete_trader_forward_balance`, `delete_trader_limits`, `delete_trader_markets`, `delete_trader_spxi`, `fetch_trader`, `fetch_trader_codes`, `fetch_trader_forward_balance`, `fetch_trader_limits`, `fetch_trader_markets`, `fetch_trader_spxi`, `fetch_traders`, `register_trader`, `register_trader_forward_balance`, `register_trader_limits`, `register_trader_markets`, `register_trader_spxi` |
+| Subpacote | Nomes | Página |
+|-----------|-------|--------|
+| `account` | `BrpxLmt`, `delete_lmt`, `fetch_all`, `fetch_brpx`, `fetch_lmt`, `fetch_mkta`, `fetch_spxi`, `fetch_tmox`, `Lmt`, `MktaLmt`, `register_brpx`, `register_lmt`, `register_mkta`, `register_spxi`, `register_tmox`, `set_mode`, `SpxiLmt`, `TmoxLmt` | [Contas](line_b3/account.md) |
+| `document` | `BrpxLmt`, `delete_lmt`, `delete_lmt_v2`, `fetch_all`, `fetch_all_v2`, `fetch_brpx`, `fetch_download`, `fetch_executors`, `fetch_lmt`, `fetch_lmt_cap_b3`, `fetch_mkta`, `fetch_spxi`, `fetch_spxi_exch_doc`, `fetch_std`, `fetch_std_carrying`, `fetch_tmox`, `fetch_tmox_exch_doc`, `Lmt`, `MktaLmt`, `register_brpx`, `register_lmt`, `register_lmt_v2`, `register_mkta`, `register_spxi`, `register_std`, `register_tmox`, `set_mode`, `SpxiLmt`, `StdLmt`, `TmoxLmt` | [Comitentes](line_b3/document.md) |
+| `trader` | `BrpxLmt`, `delete_lmt`, `fetch_all`, `fetch_brpx`, `fetch_codes`, `fetch_lmt`, `fetch_mkta`, `fetch_spxi`, `fetch_tmox`, `Lmt`, `MktaLmt`, `register_brpx`, `register_lmt`, `register_mkta`, `register_spxi`, `register_tmox`, `set_mode`, `SpxiLmt`, `TmoxLmt` | [Operadores](line_b3/trader.md) |
+| `risk_profile` | `BrpxLmt`, `create`, `delete`, `fetch`, `fetch_all`, `fetch_brpx`, `fetch_enty`, `fetch_enty_all`, `fetch_lmt`, `fetch_mkta`, `fetch_spxi`, `fetch_std`, `fetch_tmox`, `Lmt`, `MktaLmt`, `register`, `register_brpx`, `register_enty`, `register_lmt`, `register_mkta`, `register_spxi`, `register_std`, `register_tmox`, `SpxiLmt`, `StdLmt`, `TmoxLmt` | [Perfis de risco](line_b3/risk_profile.md) |
+| `participant` | `fetch`, `fetch_all`, `fetch_base`, `fetch_link`, `fetch_lmt_cap_b3`, `fetch_pco` | [Participantes](line_b3/participant.md) |
+| `monitoring` | `fetch_alert_cfgtn`, `fetch_alert_detail`, `fetch_alert_full_detail`, `fetch_alert_list`, `fetch_alert_status`, `fetch_alerts`, `fetch_current_positions`, `fetch_last_alerts`, `fetch_position_history`, `fetch_risk_entity`, `fetch_risk_instrument`, `fetch_risk_trade_entity`, `fetch_risk_trade_instrument`, `fetch_system_events`, `register_alert_cfgtn` | [Monitoramento](line_b3/monitoring.md) |
+| `reference` | `fetch_authorized_markets`, `fetch_entity_types`, `fetch_find_instruments`, `fetch_instruments`, `fetch_irmkt`, `fetch_maturities`, `fetch_metric_types`, `fetch_participant`, `fetch_participants`, `fetch_profile_types`, `fetch_spxi`, `fetch_spxi_instruments`, `fetch_symbol`, `fetch_symbols`, `fetch_terms`, `fetch_tmox_instruments`, `fetch_user` | [Referência](line_b3/reference.md) |
