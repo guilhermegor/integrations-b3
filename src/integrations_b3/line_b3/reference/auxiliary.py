@@ -2,7 +2,8 @@
 
 References
 ----------
-.. [1] B3. *Guide to LINE 5.0 API*, section 4.9.
+.. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, section 5.9 and 5.10.
+   https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
 """
 
 from __future__ import annotations
@@ -34,7 +35,8 @@ def fetch_metric_types(session: LineSession) -> list[object]:
 
     References
     ----------
-    .. [1] B3. *Guide to LINE 5.0 API*, section 4.9.
+    .. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, section 5.10, p. 44.
+       https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
     """
     return _fetch_list(session, str_path="/v1.0/metricType")
 
@@ -62,7 +64,8 @@ def fetch_profile_types(session: LineSession) -> list[object]:
 
     References
     ----------
-    .. [1] B3. *Guide to LINE 5.0 API*, section 4.9.
+    .. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, section 5.10, p. 44.
+       https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
     """
     return _fetch_list(session, str_path="/v1.0/profileType")
 
@@ -90,7 +93,8 @@ def fetch_entity_types(session: LineSession) -> list[object]:
 
     References
     ----------
-    .. [1] B3. *Guide to LINE 5.0 API*, section 4.9.
+    .. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, section 5.10, p. 44.
+       https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
     """
     return _fetch_list(session, str_path="/v1.0/lineEntityType")
 
@@ -118,6 +122,7 @@ def fetch_user(session: LineSession) -> dict[str, object]:
 
     References
     ----------
-    .. [1] B3. *Guide to LINE 5.0 API*, section 4.9.
+    .. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, section 5.10, p. 44.
+       https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
     """
     return _fetch_object(session, str_path="/v1.0/user")
