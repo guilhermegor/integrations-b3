@@ -24,7 +24,7 @@ from integrations_b3.errors import AuthenticationError, RequestError
 
 _SET_AUTH_STATUS = frozenset({HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN})
 _INT_MESSAGE_LIMIT = 300
-_INT_EXPONENT_LIMIT = 50
+INT_EXPONENT_LIMIT = 50
 _RANGE_SUCCESS = range(200, 300)
 
 
@@ -171,7 +171,7 @@ def _mark_decimal(obj_value: object, *, str_mark: str) -> str:
     if not (
         isinstance(obj_value, Decimal)
         and obj_value.is_finite()
-        and abs(int(obj_value.as_tuple().exponent)) <= _INT_EXPONENT_LIMIT
+        and abs(int(obj_value.as_tuple().exponent)) <= INT_EXPONENT_LIMIT
     ):
         raise TypeError(f"a JSON body cannot hold this {type(obj_value).__name__}")
     return f"{str_mark}{obj_value:f}"

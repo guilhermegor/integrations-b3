@@ -39,6 +39,7 @@ def test_checked_body_partial_global_limits_keeps_only_what_was_given() -> None:
         ({"spci": True}, "field 'spci' has a value"),
         ({"spci": Decimal("NaN")}, "field 'spci' has a value"),
         ({"spvi": Decimal("-Infinity")}, "field 'spvi' has a value"),
+        ({"spvi": Decimal("1E+51")}, "field 'spvi' has a value"),
         ({"spvi": "20"}, "field 'spvi' has a value"),
         ({"instrumentId": "2877"}, "field 'instrumentId' has a value"),
         ({"symbol": " "}, "field 'symbol' has a value"),

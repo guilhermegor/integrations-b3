@@ -15,6 +15,7 @@ from collections.abc import Mapping, Sequence
 from decimal import Decimal
 from typing import TypedDict
 
+from integrations_b3._internal.utils.http_client import INT_EXPONENT_LIMIT
 from integrations_b3._internal.utils.typing import type_checker
 
 
@@ -115,7 +116,12 @@ _DICT_FITS = {
     int: lambda obj_value: type(obj_value) is int,
     str: lambda obj_value: type(obj_value) is str and bool(obj_value.strip()),
     Decimal | int: lambda obj_value: (
-        type(obj_value) is int or (isinstance(obj_value, Decimal) and obj_value.is_finite())
+        type(obj_value) is int
+        or (
+            isinstance(obj_value, Decimal)
+            and obj_value.is_finite()
+            and abs(int(obj_value.as_tuple().exponent)) <= INT_EXPONENT_LIMIT
+        )
     ),
 }
 

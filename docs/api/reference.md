@@ -1,7 +1,7 @@
 # **Índice de nomes públicos**
 
-Os nomes abaixo podem ser importados direto de `integrations_b3`; os do LINE, de
-`integrations_b3.line_b3`.
+Os nomes da primeira tabela podem ser importados direto de `integrations_b3`. Os do LINE vêm do
+subpacote de cada assunto, como `integrations_b3.line_b3.account`.
 
 > **Veja também:** [Visão geral](index.md)
 

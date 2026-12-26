@@ -32,6 +32,10 @@ cada assunto, e todas recebem a sessão primeiro.
 
 ## Sessão
 
+!!! warning "Precisa de um usuário de serviço"
+    O usuário comum do LiNe entra no portal, mas não na API; o usuário de serviço entra só na API
+    ([LiNe - Manual Conceitual](https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf#page=152), 24/07/2026, seção 7.2.2, p. 152).
+
 ```python
 from integrations_b3.line_b3 import account, open_session
 
@@ -76,7 +80,7 @@ with open_session(
 
 Os nomes são os da B3. Antes de enviar, o pacote confere cada corpo: campo desconhecido ou
 obrigatório ausente, lista vazia, corpo vazio e valor de outro tipo levantam `ValueError`, que
-nomeia o campo e nunca o valor. Valores são `Decimal` finito ou `int`, nunca `float`.
+nomeia o campo e nunca o valor. Valores são `Decimal` finito, com expoente entre -50 e 50, ou `int`, nunca `float`.
 
 | Tipo | Campos | Usado por |
 |------|--------|-----------|
