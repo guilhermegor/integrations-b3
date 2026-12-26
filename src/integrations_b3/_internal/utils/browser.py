@@ -102,7 +102,7 @@ def open_page(float_timeout: float) -> Generator[Page]:
 
 @type_checker
 def _launch(cls_playwright: Playwright) -> Browser:
-    """Start the installed Chrome with a window, because a person types the second factor.
+    """Start the installed Chrome with a window, where a person can type a second factor.
 
     Parameters
     ----------

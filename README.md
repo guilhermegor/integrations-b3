@@ -90,7 +90,7 @@ for row in read_rcf(Path("rcf.csv")):
     print(row.account_cnpj, row.risk_without_principal)  # perda é negativa
 ```
 
-Download no portal, com o extra `integrations-b3[imercado]` e o Chrome; uma pessoa digita o segundo fator:
+Download no portal, com o extra `integrations-b3[imercado]` e o Chrome; se o portal pedir o segundo fator, uma pessoa o digita:
 
 ```python
 from pathlib import Path

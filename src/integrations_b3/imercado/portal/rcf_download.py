@@ -59,9 +59,10 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
 ) -> Generator[PortalSession]:
     """Log in to the portal, and log out at the end even after an error.
 
-    Chrome opens with a window and an empty profile. The portal asks for a second factor [1]_,
-    which a person types in that window. The portal ties the participant to the login, so a user
-    with two participants opens two sessions, one after the other.
+    Chrome opens with a window and an empty profile. The portal asks some users for a second factor
+    [1]_, which a person types in that window; for the others the login goes on by itself. The
+    portal ties the participant to the login, so a user with two participants opens two sessions,
+    one after the other.
 
     Parameters
     ----------
