@@ -40,7 +40,7 @@ class PortalSession(metaclass=TypeChecker):
     Attributes
     ----------
     page : playwright.sync_api.Page
-        The list of systems of the user.
+        The iMercado page.
     """
 
     page: Page
@@ -48,17 +48,20 @@ class PortalSession(metaclass=TypeChecker):
 
 @contextmanager
 @type_checker
-def open_session(
+def open_session(  # noqa: PLR0913 -- one keyword per field of the login
     user: str,
     *,
     password: str,
+    participant: str,
+    category: str,
     login_timeout: float = 300.0,
     timeout: float = 60.0,
 ) -> Generator[PortalSession]:
     """Log in to the portal, and log out at the end even after an error.
 
     Chrome opens with a window and an empty profile. The portal asks for a second factor [1]_,
-    which a person types in that window.
+    which a person types in that window. The portal ties the participant to the login, so a user
+    with two participants opens two sessions, one after the other.
 
     Parameters
     ----------
@@ -66,6 +69,10 @@ def open_session(
         User of the portal.
     password : str
         Password of the portal.
+    participant : str
+        Participant code, as listed by the portal.
+    category : str
+        Category code of the participant, as listed by the portal.
     login_timeout : float, optional
         Seconds to wait for the person to finish the login.
     timeout : float, optional
@@ -98,28 +105,23 @@ def open_session(
         _submit_login(cls_page, str_user=user, str_password=password)
         _wait_login(cls_page, float_timeout=login_timeout)
         try:
-            yield PortalSession(page=cls_page)
+            cls_portal = _open_imercado(cls_page)
+            _choose_participant(cls_portal, str_participant=participant, str_category=category)
+            yield PortalSession(page=cls_portal)
         finally:
             _logout(cls_page)
 
 
 @type_checker
-def download_rcf(
-    session: PortalSession, *, participant: str, category: str, directory: Path
-) -> Path:
+def download_rcf(session: PortalSession, *, directory: Path) -> Path:
     """Download the fund capital risk CSV the portal shows by default, the latest one.
 
     The file is read before it is saved, so a broken or empty report never reaches ``directory``.
-    Call it once for each participant of the user.
 
     Parameters
     ----------
     session : PortalSession
         An open session.
-    participant : str
-        Participant code, as listed by the portal.
-    category : str
-        Category code of the participant, as listed by the portal.
     directory : pathlib.Path
         Where to save, created if missing. A file with the name the portal gives is replaced.
 
@@ -137,8 +139,7 @@ def download_rcf(
     OSError
         If the file cannot be saved.
     """
-    cls_page = _open_imercado(session.page)
-    _choose_participant(cls_page, str_participant=participant, str_category=category)
+    cls_page = session.page
     with portal_step("open the fund capital risk report"):
         cls_page.locator("#menu_master a", has_text="Risco de Capital").dispatch_event("click")
         cls_page.locator("#mdTransicaoSite-ok").click()
@@ -151,7 +152,6 @@ def download_rcf(
             cls_page.locator(f"{_STR_REPORT} div.col-1 b3-icon span").click()
         path_temporary = cls_event.value.path()
         str_name = Path(cls_event.value.suggested_filename).name
-        cls_page.close()
     if not read_rcf(path_temporary):
         raise PortalError("download the report", reason="the file has no fund")
     directory.mkdir(parents=True, exist_ok=True)

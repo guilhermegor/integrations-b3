@@ -25,7 +25,6 @@ _STR_ROW = (
     "24/12/2026;0007;Corretora Exemplo;00123;00000000000191;Fundo Exemplo;"
     "Gestora;00000000000272;Administradora;00000000000353;Controladora;00000000000434;-1234,50\\n"
 )
-_STR_CHOICE = "/as/authorization.oauth2"
 _DICT_PAGES = {
     "/meusapps/": """
         <input id="username"><input id="password" type="password">
@@ -34,8 +33,7 @@ _DICT_PAGES = {
         <div id="dataGridCards"><a target="_blank" href="/as/authorization.oauth2">Acessar</a>
         </div>""",
     "/as/authorization.oauth2": """
-        <select id="participant"><option></option><option value="0001">A</option>
-        <option value="0002">B</option></select>
+        <select id="participant"><option></option><option value="0001">A</option></select>
         <select id="category"><option></option></select>
         <button id="Btn_CONTINUE" onclick="location = '/iMercado/Resumo.aspx'">Enviar</button>
         <script>participant.onchange = () => setTimeout(
@@ -155,10 +153,12 @@ def _download(path_dir: Path) -> Path:
     with open_session(
         "invented-user",
         password=_STR_PASSWORD,
+        participant="0001",
+        category="01",
         login_timeout=5.0,
         timeout=5.0,
     ) as cls_session:
-        return download_rcf(cls_session, participant="0001", category="01", directory=path_dir)
+        return download_rcf(cls_session, directory=path_dir)
 
 
 def test_download_rcf_saves_the_report_with_the_name_of_the_portal(
@@ -176,28 +176,6 @@ def test_download_rcf_saves_the_report_with_the_name_of_the_portal(
     path_report = _download(tmp_path / "new")
     str_expected = cls_portal.str_report.replace("\\n", "\n")
     assert (path_report.name, path_report.read_bytes().decode()) == ("report.csv", str_expected)
-
-
-def test_download_rcf_serves_two_participants_with_one_login(
-    *, cls_portal: _FakePortal, tmp_path: Path
-) -> None:
-    """The second download opens iMercado again and does not repeat the login.
-
-    Parameters
-    ----------
-    cls_portal : _FakePortal
-        The invented portal.
-    tmp_path : pathlib.Path
-        Parent of one directory for each participant.
-    """
-    with open_session(
-        "invented-user", password=_STR_PASSWORD, login_timeout=5.0, timeout=5.0
-    ) as cls_session:
-        download_rcf(cls_session, participant="0001", category="01", directory=tmp_path / "a")
-        download_rcf(cls_session, participant="0002", category="01", directory=tmp_path / "b")
-    list_visits = cls_portal.list_visits
-    assert [list_visits.count(str_path) for str_path in ("/meusapps/", _STR_CHOICE)] == [1, 2]
-    assert len(list(tmp_path.glob("*/report.csv"))) == 2
 
 
 def test_open_session_logs_out_after_the_download(
@@ -234,7 +212,7 @@ def test_open_session_logs_out_after_a_broken_step(
     assert cls_portal.list_visits[-1] == "/idp/startSLO.ping"
 
 
-def test_download_rcf_refuses_a_participant_the_portal_does_not_list(
+def test_open_session_refuses_a_participant_the_portal_does_not_list(
     *, cls_portal: _FakePortal, tmp_path: Path
 ) -> None:
     """The step is named.

@@ -97,8 +97,8 @@ from pathlib import Path
 
 from integrations_b3.imercado.portal import download_rcf, open_session
 
-with open_session(user, password=password) as session:
-    path = download_rcf(session, participant="0001", category="01", directory=Path("rcf"))
+with open_session(user, password=password, participant="0001", category="01") as session:
+    path = download_rcf(session, directory=Path("rcf"))
 ```
 
 <!-- slug: project-structure -->
