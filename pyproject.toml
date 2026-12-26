@@ -10,7 +10,7 @@ documentation = "https://guilhermegor.github.io/integrations-b3/"
 repository = "https://github.com/guilhermegor/integrations-b3"
 keywords = ["b3", "imercado", "line", "margin", "risk", "brazil"]
 packages = [{ include = "integrations_b3", from = "src" }]
-exclude = ["src/**/CLAUDE.md"]
+exclude = ["src/**/AGENTS.md", "src/**/CLAUDE.md"]
 package-mode = true
 classifiers = [
     "Programming Language :: Python :: 3",
