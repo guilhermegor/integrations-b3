@@ -26,37 +26,10 @@ from integrations_b3.line_b3.exchange_limit import (
     fetch_exchange_limits,
     fetch_group_instruments,
 )
-from integrations_b3.line_b3.participant import (
-    fetch_participant,
-    register_participant,
-)
 from integrations_b3.line_b3.position import (
     fetch_current_positions,
     fetch_position_history,
     fetch_position_rank,
-)
-from integrations_b3.line_b3.risk_profile import (
-    delete_risk_profile,
-    delete_risk_profile_forward_balance,
-    delete_risk_profile_limits,
-    delete_risk_profile_markets,
-    delete_risk_profile_spxi,
-    fetch_risk_profile,
-    fetch_risk_profile_entities,
-    fetch_risk_profile_forward_balance,
-    fetch_risk_profile_limits,
-    fetch_risk_profile_markets,
-    fetch_risk_profile_spxi,
-    fetch_risk_profile_tmox,
-    fetch_risk_profiles,
-    register_risk_profile,
-    register_risk_profile_entity,
-    register_risk_profile_forward_balance,
-    register_risk_profile_limits,
-    register_risk_profile_markets,
-    register_risk_profile_spxi,
-    register_risk_profile_tmox,
-    register_risk_profiles,
 )
 from integrations_b3.line_b3.session import open_session
 from integrations_b3.line_b3.symbol import (
@@ -70,11 +43,6 @@ from integrations_b3.line_b3.system_event import (
 
 __all__ = [
     "delete_alert_setting",
-    "delete_risk_profile",
-    "delete_risk_profile_forward_balance",
-    "delete_risk_profile_limits",
-    "delete_risk_profile_markets",
-    "delete_risk_profile_spxi",
     "fetch_alert_settings",
     "fetch_authorized_market_groups",
     "fetch_current_positions",
@@ -83,18 +51,9 @@ __all__ = [
     "fetch_group_instruments",
     "fetch_last_alerts",
     "fetch_metric_types",
-    "fetch_participant",
     "fetch_position_history",
     "fetch_position_rank",
     "fetch_profile_types",
-    "fetch_risk_profile",
-    "fetch_risk_profile_entities",
-    "fetch_risk_profile_forward_balance",
-    "fetch_risk_profile_limits",
-    "fetch_risk_profile_markets",
-    "fetch_risk_profile_spxi",
-    "fetch_risk_profile_tmox",
-    "fetch_risk_profiles",
     "fetch_symbol",
     "fetch_symbols",
     "fetch_system_events",
@@ -102,14 +61,5 @@ __all__ = [
     "LineSession",
     "open_session",
     "register_alert_setting",
-    "register_participant",
-    "register_risk_profile",
-    "register_risk_profile_entity",
-    "register_risk_profile_forward_balance",
-    "register_risk_profile_limits",
-    "register_risk_profile_markets",
-    "register_risk_profile_spxi",
-    "register_risk_profile_tmox",
-    "register_risk_profiles",
     "update_alert_setting",
 ]
