@@ -25,7 +25,8 @@ Clientes Python para os sistemas da B3: LINE 5.0, simulador de margem CORE e iMe
 
 - **Simulador de margem CORE:** margem de uma carteira hipotética, sem login.
 - **iMercado:** download do Risco de Capital do Fundo no portal e leitura dele e do IMBARQ014.
-- **LINE 5.0** (em desenvolvimento): controle de risco pré-negociação.
+- **LINE 5.0:** consulta e ajuste de limites de risco pré-negociação, com login; ainda não verificado
+  no ambiente de certificação da B3.
 - Valores em `Decimal` e respostas em tipos imutáveis; nenhuma chamada recusada vira dado vazio.
 
 <!-- slug: documentation -->
@@ -101,6 +102,22 @@ with open_session(user, password=password, participant="0001", category="01") as
     path = download_rcf(session, directory=Path("rcf"))
 ```
 
+Limites no LINE 5.0, com o ambiente escolhido por quem chama (o que falta verificar está na
+[referência](https://guilhermegor.github.io/integrations-b3/latest/api/line_b3/)):
+
+```python
+from integrations_b3.line_b3 import fetch_account_limits, open_session
+
+with open_session(
+    user,
+    password=password,
+    broker_code="0001",
+    category_code="01",
+    environment="certification",
+) as session:
+    limits = fetch_account_limits(session, account_code="123")
+```
+
 <!-- slug: project-structure -->
 ## Estrutura do projeto
 
@@ -148,7 +165,7 @@ comunidade conhece; o `bin/poe_exec.sh` cobre os casos em que ele não basta:
 ## API pública
 
 Importe do módulo de cada sistema: `integrations_b3.margin_simulator`,
-`integrations_b3.imercado` e `integrations_b3.errors`.
+`integrations_b3.imercado`, `integrations_b3.line_b3` e `integrations_b3.errors`.
 Tudo o que está em `_internal/` é privado. Veja a
 [referência da API](https://guilhermegor.github.io/integrations-b3/latest/api/).
 

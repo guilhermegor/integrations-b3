@@ -11,6 +11,7 @@ nav:
       - Visão geral: api/index.md
       - Simulador de margem: api/margin_simulator.md
       - iMercado: api/imercado.md
+      - LINE 5.0: api/line_b3.md
       - Erros: api/errors.md
       - Índice de nomes: api/reference.md
   - Projeto:
