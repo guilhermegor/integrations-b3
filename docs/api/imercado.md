@@ -87,6 +87,9 @@ vírgula decimal. As colunas são achadas pelo nome. Devolve uma tupla de `FundC
 quando o arquivo só tem o cabeçalho.
 
 - O mesmo fundo pode ter várias linhas, uma por corretora; todas são devolvidas.
+- **Conta com mais de um gestor vem repetida**, uma linha por gestor, com o mesmo valor. Antes de somar
+  `risk_without_principal`, fique com uma linha por `broker_code` e `account`.
+- O arquivo não diz o código do participante, e o nome dado pelo portal também não.
 - `risk_without_principal` mantém o sinal: perda é negativa.
 - Códigos e CNPJs são `str`, então os zeros à esquerda permanecem.
 - O arquivo precisa terminar com quebra de linha, como o portal grava: sem ela, a última linha pode

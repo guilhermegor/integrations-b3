@@ -144,7 +144,9 @@ _TUPLE_COLUMNS: tuple[tuple[str, str, Callable[[str], object]], ...] = (
 def read_rcf(path: Path) -> tuple[FundCapitalRisk, ...]:
     """Read a fund capital risk CSV.
 
-    The same fund can have several rows, one for each broker; every row is returned.
+    The same fund can have several rows, one for each broker; every row is returned. An account
+    with several managers is repeated, one row for each, with the same value: keep one row for
+    each ``broker_code`` and ``account`` before adding ``risk_without_principal``.
 
     Parameters
     ----------
