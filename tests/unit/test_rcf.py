@@ -129,8 +129,15 @@ def test_read_rcf_header_only_is_empty(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("tuple_lines", "str_message"),
     [
-        ((), "line 1: missing columns DataReferencia"),
-        ((_STR_HEADER.replace(";CnpjConta", ""),), "line 1: missing columns CnpjConta"),
+        ((), "line 1: missing or repeated columns DataReferencia"),
+        (
+            (f"{_STR_HEADER};CodigoCorretora", f"{_STR_ROW};0008"),
+            "line 1: missing or repeated columns CodigoCorretora",
+        ),
+        (
+            (_STR_HEADER.replace(";CnpjConta", ""),),
+            "line 1: missing or repeated columns CnpjConta",
+        ),
         ((_STR_HEADER, _STR_ROW + ";extra"), "line 2: 14 columns, not 13"),
         ((_STR_HEADER, "24/12/2026;0007"), "line 2: 2 columns, not 13"),
         ((_STR_HEADER, _STR_ROW.replace("24/12/2026", "12-24-2026")), "DataReferencia: not a"),
@@ -169,5 +176,19 @@ def test_read_rcf_another_encoding_raises(tmp_path: Path) -> None:
     """
     path_file = tmp_path / "rcf.csv"
     path_file.write_bytes(f"{_STR_HEADER}\r\nAdministração".encode("latin-1"))
+    with pytest.raises(LayoutError, match="line 2: not UTF-8"):
+        read_rcf(path_file)
+
+
+def test_read_rcf_another_encoding_after_a_byte_order_mark_names_the_line(tmp_path: Path) -> None:
+    """The mark does not shift the line of the error.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Where the file is written.
+    """
+    path_file = tmp_path / "rcf.csv"
+    path_file.write_bytes(f"{_STR_HEADER}\r\n".encode("utf-8-sig") + b"\xff")
     with pytest.raises(LayoutError, match="line 2: not UTF-8"):
         read_rcf(path_file)

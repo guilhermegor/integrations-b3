@@ -159,7 +159,8 @@ def read_rcf(path: Path) -> tuple[FundCapitalRisk, ...]:
     Raises
     ------
     LayoutError
-        If a column is missing, a row has another number of columns, or a value is malformed.
+        If a column is missing or repeated, a row has another number of columns, or a value is
+        malformed.
     OSError
         If the file cannot be read.
     """
@@ -195,17 +196,16 @@ def _text(path: Path) -> str:
     LayoutError
         If it is not UTF-8.
     """
-    bytes_content = path.read_bytes()
     try:
-        return bytes_content.decode("utf-8-sig")
+        return path.read_bytes().decode("utf-8-sig")
     except UnicodeDecodeError as err:
-        int_line = bytes_content[: err.start].count(b"\n") + 1
+        int_line = err.object[: err.start].count(b"\n") + 1
         raise LayoutError(f"line {int_line}: not UTF-8") from None
 
 
 @type_checker
 def _check_header(list_header: list[str]) -> None:
-    """Refuse a header without one of the columns.
+    """Refuse a header without one of the columns, or with one of them repeated.
 
     Parameters
     ----------
@@ -215,11 +215,11 @@ def _check_header(list_header: list[str]) -> None:
     Raises
     ------
     LayoutError
-        If a column is missing.
+        If a column is missing or repeated.
     """
-    list_missing = [t[0] for t in _TUPLE_COLUMNS if t[0] not in list_header]
+    list_missing = [t[0] for t in _TUPLE_COLUMNS if list_header.count(t[0]) != 1]
     if list_missing:
-        raise LayoutError(f"line 1: missing columns {', '.join(list_missing)}")
+        raise LayoutError(f"line 1: missing or repeated columns {', '.join(list_missing)}")
 
 
 @type_checker
