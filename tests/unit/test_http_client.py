@@ -137,7 +137,11 @@ def test_request_json_body_writes_each_decimal_digit(*, obj_body: object, str_se
     """
     cls_call = responses.post(_STR_URL, body="{}")
     request_json("POST", str_url=_STR_URL, float_timeout=1.0, json_body=obj_body)
-    assert cls_call.calls[0].request.body == str_sent.encode()
+    cls_request = cls_call.calls[0].request
+    assert (cls_request.body, cls_request.headers["Content-Type"]) == (
+        str_sent.encode(),
+        "application/json",
+    )
 
 
 @pytest.mark.parametrize("obj_value", [Decimal("NaN"), Decimal("Infinity"), object()])
