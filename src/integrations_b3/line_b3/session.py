@@ -2,7 +2,8 @@
 
 References
 ----------
-.. [1] B3. *Guide to LINE 5.0 API*, section 3.
+.. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, section 4, p. 8-11.
+   https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
 """
 
 from __future__ import annotations
@@ -68,7 +69,8 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
 
     References
     ----------
-    .. [1] B3. *Guide to LINE 5.0 API*, section 3.
+    .. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, section 4, p. 8-11.
+       https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
     """
     session = LineSession(
         base_url=f"https://{_host(environment)}/api",

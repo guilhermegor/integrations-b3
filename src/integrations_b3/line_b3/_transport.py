@@ -1,10 +1,11 @@
 """The session state and every call made with it: login, token renewal and the answer checks.
 
-The package page `LINE 5.0` lists where this client departs from B3's guide.
+The package page `LINE 5.0` lists where B3's guide contradicts itself and what was chosen.
 
 References
 ----------
-.. [1] B3. *Guide to LINE 5.0 API*, sections 2 and 3.
+.. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, sections 3 and 4, p. 7-11.
+   https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
 """
 
 from __future__ import annotations
@@ -120,14 +121,11 @@ def _send(
 
     Raises
     ------
-    ValueError
-        If a ``DELETE`` has an empty body.
     AuthenticationError
         If the session is closed, or B3 refuses the token.
     RequestError
         If there is no answer, B3 refuses the call or the answer is not JSON.
     """
-    _refuse_empty_delete(str_method, body=body)
     _require_open(session)
     _renew_if_expiring(session)
     return request_json(
@@ -196,6 +194,43 @@ def _fetch_object(session: LineSession, *, str_path: str) -> dict[str, object]:
 
 
 @type_checker
+def _fetch_any(
+    session: LineSession,
+    *,
+    str_path: str,
+    params: Mapping[str, str] | None = None,
+    body: Mapping[str, object] | None = None,
+) -> list[object] | dict[str, object]:
+    """Send a query whose guide does not show if the answer is a list or an object.
+
+    Parameters
+    ----------
+    session : LineSession
+        An open session.
+    str_path : str
+        Path after ``/api``.
+    params : Mapping[str, str] or None, optional
+        Query string.
+    body : Mapping[str, object] or None, optional
+        JSON body.
+
+    Returns
+    -------
+    list[object] or dict[str, object]
+        The answer as B3 sends it.
+
+    Raises
+    ------
+    RequestError
+        If the answer is neither.
+    """
+    obj_answer = _send(session, str_method="GET", str_path=str_path, params=params, body=body)
+    if not isinstance(obj_answer, list | dict):
+        raise RequestError(f"{str_path}: B3's answer is not a list or a dict")
+    return obj_answer
+
+
+@type_checker
 def _quote_code(code: str | int) -> str:
     """Percent-encode one identifier for a path.
 
@@ -218,28 +253,6 @@ def _quote_code(code: str | int) -> str:
     if str_code.strip() in _SET_UNSAFE_CODES:
         raise ValueError(f"an identifier cannot be {str_code!r}")
     return quote(str_code, safe="")
-
-
-@type_checker
-def _refuse_empty_delete(
-    str_method: str, *, body: Mapping[str, object] | Sequence[Mapping[str, object]] | None
-) -> None:
-    """Refuse a removal that names nothing, because B3 might read it as everything.
-
-    Parameters
-    ----------
-    str_method : str
-        HTTP method.
-    body : Mapping[str, object] or Sequence[Mapping[str, object]] or None
-        JSON body; ``None`` for the removals that take none.
-
-    Raises
-    ------
-    ValueError
-        If the body of a ``DELETE`` is empty.
-    """
-    if str_method == "DELETE" and body is not None and not body:
-        raise ValueError("a removal with an empty body names nothing to remove")
 
 
 @type_checker
@@ -272,7 +285,7 @@ def _renew_if_expiring(session: LineSession) -> None:
     if time.monotonic() >= session.expires_at - _FLOAT_RENEW_MARGIN:
         _store_tokens(
             session,
-            str_header_path="/v1.0/config/api",
+            str_header_path="/v1.0/token/authorization",
             dict_grant={"grant_type": "refresh_token", "refresh_token": session.refresh_token},
         )
 

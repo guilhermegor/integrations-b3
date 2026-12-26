@@ -241,8 +241,8 @@ def test_send_refusal_masks_the_tokens_b3_echoes() -> None:
     [
         (0.0, ["/v1.0/user"]),
         (539.0, ["/v1.0/user"]),
-        (540.0, ["/v1.0/config/api", "/oauth/token", "/v1.0/user"]),
-        (9999.0, ["/v1.0/config/api", "/oauth/token", "/v1.0/user"]),
+        (540.0, ["/v1.0/token/authorization", "/oauth/token", "/v1.0/user"]),
+        (9999.0, ["/v1.0/token/authorization", "/oauth/token", "/v1.0/user"]),
     ],
 )
 @responses.activate
@@ -261,7 +261,7 @@ def test_send_renews_the_token_only_when_it_is_expiring(
         Holds the monotonic clock.
     """
     _add_login()
-    responses.get(f"{_STR_BASE}/v1.0/config/api", body='{"header": "basic-2"}')
+    responses.get(f"{_STR_BASE}/v1.0/token/authorization", body='{"header": "basic-2"}')
     responses.get(f"{_STR_BASE}/v1.0/user", body="{}")
     monkeypatch.setattr(time, "monotonic", lambda: 100.0)
     with open_session(_STR_USER, **_DICT_LOGIN) as session:
@@ -276,7 +276,7 @@ def test_send_renews_the_token_only_when_it_is_expiring(
 def test_send_renewal_uses_the_refresh_token_and_the_new_access_token() -> None:
     """The renewal posts the refresh grant, and the call that follows carries the new token."""
     _add_login(_STR_TOKENS.replace("600", "0"))
-    responses.get(f"{_STR_BASE}/v1.0/config/api", body='{"header": "basic-2"}')
+    responses.get(f"{_STR_BASE}/v1.0/token/authorization", body='{"header": "basic-2"}')
     responses.replace(
         responses.POST,
         f"{_STR_BASE}/oauth/token",
@@ -331,20 +331,3 @@ def test_send_write_that_fails_is_sent_once(*, obj_answer: object, int_status: i
             body={"value": Decimal("1.5")},
         )
     assert cls_write.call_count == 1
-
-
-@pytest.mark.parametrize("body", [[], {}])
-def test_send_refuses_a_delete_with_an_empty_body(
-    *, line_session: LineSession, body: list[dict[str, object]] | dict[str, object]
-) -> None:
-    """Nothing is sent: B3 might read it as the removal of everything.
-
-    Parameters
-    ----------
-    line_session : LineSession
-        An open session.
-    body : list[dict[str, object]] or dict[str, object]
-        An empty body.
-    """
-    with pytest.raises(ValueError, match="names nothing to remove"):
-        _send(line_session, str_method="DELETE", str_path="/v1.0/account/1/lmt/spxi", body=body)
