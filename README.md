@@ -24,7 +24,7 @@ Clientes Python para os sistemas da B3: LINE 5.0, simulador de margem CORE e iMe
 ## Funcionalidades
 
 - **Simulador de margem CORE:** margem de uma carteira hipotética, sem login.
-- **iMercado** (em desenvolvimento): Risco de Capital do Fundo e IMBARQ014.
+- **iMercado:** leitura dos arquivos de Risco de Capital do Fundo e IMBARQ014.
 - **LINE 5.0** (em desenvolvimento): controle de risco pré-negociação.
 - Valores em `Decimal` e respostas em tipos imutáveis; nenhuma chamada recusada vira dado vazio.
 
@@ -75,6 +75,21 @@ result = calculate_risk([RiskPosition("DI1F29", long_quantity=1)])
 print(result.risk_without_collateral)  # margem exigida, em reais
 ```
 
+Leitura de arquivos do iMercado já salvos em disco:
+
+```python
+from pathlib import Path
+
+from integrations_b3.imercado import read_imbarq014, read_rcf
+
+file = read_imbarq014(Path("IMBARQ014.txt"))
+for margin in file.required_margins:
+    print(margin.requester_investor_code, margin.initial_margin_call)  # o que falta aportar
+
+for row in read_rcf(Path("rcf.csv")):
+    print(row.account_cnpj, row.risk_without_principal)  # perda é negativa
+```
+
 <!-- slug: project-structure -->
 ## Estrutura do projeto
 
@@ -121,7 +136,8 @@ comunidade conhece; o `bin/poe_exec.sh` cobre os casos em que ele não basta:
 <!-- slug: public-api -->
 ## API pública
 
-Importe do módulo de cada sistema: `integrations_b3.margin_simulator` e `integrations_b3.errors`.
+Importe do módulo de cada sistema: `integrations_b3.margin_simulator`,
+`integrations_b3.imercado` e `integrations_b3.errors`.
 Tudo o que está em `_internal/` é privado. Veja a
 [referência da API](https://guilhermegor.github.io/integrations-b3/latest/api/).
 

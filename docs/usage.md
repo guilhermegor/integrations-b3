@@ -33,15 +33,33 @@ result = calculate_risk([RiskPosition("DI1F29", long_quantity=1)])
 print(result.risk_without_collateral)  # margem exigida, em reais
 ```
 
+## Arquivos do iMercado
+
+Leitura de arquivos já salvos em disco; veja a [referência](api/imercado.md).
+
+```python
+from pathlib import Path
+
+from integrations_b3.imercado import read_imbarq014, read_rcf
+
+file = read_imbarq014(Path("IMBARQ014.txt"))
+for margin in file.required_margins:
+    print(margin.requester_investor_code, margin.initial_margin_call)  # o que falta aportar
+
+for row in read_rcf(Path("rcf.csv")):
+    print(row.account_cnpj, row.risk_without_principal)  # perda é negativa
+```
+
 ## Erros
 
 Todo erro do pacote herda de `integrations_b3.errors.IntegrationsB3Error`:
 
 | Erro | Quando |
 |------|--------|
-| `RequestError` | a B3 recusou a chamada, não respondeu ou respondeu em outro formato; o atributo `status` traz o código HTTP |
+| `RequestError` | a B3 recusou a chamada, não respondeu ou respondeu em outro formato; [quando há `status`](api/errors.md) |
 | `AuthenticationError` | credencial recusada ou sessão expirada; é um `RequestError` |
 | `SimulationError` | o simulador respondeu sem calcular; a mensagem é a da B3 |
+| `LayoutError` | um arquivo não segue o layout; a mensagem traz a linha |
 
 Nenhuma chamada é repetida sozinha, e o certificado TLS é sempre verificado.
 

@@ -60,6 +60,21 @@ def test_request_json_body_that_is_not_json_raises() -> None:
         request_json("GET", str_url=_STR_URL, float_timeout=1.0)
 
 
+@pytest.mark.parametrize("str_number", ["1e9999999999999999999999", "9" * 5000])
+@responses.activate
+def test_request_json_number_python_cannot_read_raises(*, str_number: str) -> None:
+    """A number out of range is an error of the package.
+
+    Parameters
+    ----------
+    str_number : str
+        The number.
+    """
+    responses.get(_STR_URL, body=f'{{"value": {str_number}}}')
+    with pytest.raises(RequestError, match="not JSON"):
+        request_json("GET", str_url=_STR_URL, float_timeout=1.0)
+
+
 @responses.activate
 def test_request_json_no_answer_never_shows_what_was_sent() -> None:
     """A connection error names the call without its query, form or headers."""

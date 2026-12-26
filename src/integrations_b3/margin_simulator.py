@@ -189,7 +189,7 @@ def calculate_risk(
     Raises
     ------
     ValueError
-        If the portfolio has no line or too many.
+        If the portfolio has no line or too many, or a price has more digits than JSON keeps.
     SimulationError
         If the simulator answers without calculating, as for an unknown symbol. The message is
         B3's.
@@ -232,10 +232,35 @@ def _position_body(cls_position: RiskPosition) -> dict[str, dict[str, object]]:
         "Position": {
             "longQuantity": cls_position.long_quantity,
             "shortQuantity": cls_position.short_quantity,
-            "longPrice": float(cls_position.long_price),
-            "shortPrice": float(cls_position.short_price),
+            "longPrice": _json_number(cls_position.long_price),
+            "shortPrice": _json_number(cls_position.short_price),
         },
     }
+
+
+@type_checker
+def _json_number(decimal_price: Decimal) -> float:
+    """Convert a price for the JSON body, refused when a digit would be lost.
+
+    Parameters
+    ----------
+    decimal_price : Decimal
+        The price.
+
+    Returns
+    -------
+    float
+        A number that is written with the same digits.
+
+    Raises
+    ------
+    ValueError
+        If the price is not finite or has more digits than a ``float`` keeps.
+    """
+    float_price = float(decimal_price)
+    if not decimal_price.is_finite() or Decimal(repr(float_price)) != decimal_price:
+        raise ValueError(f"price {decimal_price} cannot be sent exactly, quantize it first")
+    return float_price
 
 
 @type_checker
