@@ -9,6 +9,7 @@ from integrations_b3.errors import (
     AuthenticationError,
     IntegrationsB3Error,
     LayoutError,
+    PortalError,
     RequestError,
     SimulationError,
 )
@@ -51,6 +52,7 @@ __all__ = [
     "LayoutError",
     "MarginResult",
     "MAX_POSITIONS",
+    "PortalError",
     "read_imbarq014",
     "read_rcf",
     "ReferenceData",

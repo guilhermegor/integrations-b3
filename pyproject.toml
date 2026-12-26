@@ -34,6 +34,10 @@ classifiers = [
 python = ">=3.11,<4.0"
 beartype = ">=0.22"
 requests = ">=2.32"
+playwright = {version = ">=1.55", optional = true}
+
+[tool.poetry.extras]
+imercado = ["playwright"]
 
 [tool.poetry.group.dev.dependencies]
 poethepoet = ">=0.35"
@@ -49,6 +53,7 @@ pytest = ">=8.0.0"
 pytest-cov = ">=6.0.0"
 pytest-randomly = ">=3.15.0"
 responses = ">=0.25"
+playwright = ">=1.55"
 types-requests = ">=2.32"
 coverage = ">=7.6.0"
 genbadge = {extras = ["coverage"], version = ">=1.1.0"}

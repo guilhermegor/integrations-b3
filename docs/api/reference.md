@@ -27,3 +27,7 @@ Todo nome público pode ser importado direto de `integrations_b3`.
 | `AuthenticationError` | credencial recusada | [Erros](errors.md) |
 | `SimulationError` | carteira que o simulador não calculou | [Erros](errors.md) |
 | `LayoutError` | arquivo fora do layout | [Erros](errors.md) |
+| `PortalError` | etapa do portal que não se completou | [Erros](errors.md) |
+
+As funções do portal precisam do extra `imercado`, então ficam só em
+[`integrations_b3.imercado.portal`](imercado.md): `open_session`, `download_rcf` e `PortalSession`.

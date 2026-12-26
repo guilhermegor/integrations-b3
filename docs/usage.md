@@ -50,6 +50,19 @@ for row in read_rcf(Path("rcf.csv")):
     print(row.account_cnpj, row.risk_without_principal)  # perda é negativa
 ```
 
+Para baixar o RCF no portal, com login:
+
+```python
+from pathlib import Path
+
+from integrations_b3.imercado.portal import download_rcf, open_session
+
+with open_session(user, password=password, participant="0001", category="01") as session:
+    path = download_rcf(session, directory=Path("rcf"))
+```
+
+O extra a instalar e o segundo fator estão na [referência](api/imercado.md).
+
 ## Erros
 
 Todo erro do pacote herda de `integrations_b3.errors.IntegrationsB3Error`:
@@ -60,6 +73,7 @@ Todo erro do pacote herda de `integrations_b3.errors.IntegrationsB3Error`:
 | `AuthenticationError` | credencial recusada ou sessão expirada; é um `RequestError` |
 | `SimulationError` | o simulador respondeu sem calcular; a mensagem é a da B3 |
 | `LayoutError` | um arquivo não segue o layout; a mensagem traz a linha |
+| `PortalError` | uma etapa do portal não se completou; o nome está em `step` |
 
 Nenhuma chamada é repetida sozinha, e o certificado TLS é sempre verificado.
 

@@ -1,7 +1,7 @@
 # **iMercado**
 
 Módulo `integrations_b3.imercado`: leitura, sem rede, dos arquivos que o iMercado da B3 entrega aos
-participantes.
+participantes. O download no portal fica à parte, em `integrations_b3.imercado.portal`.
 
 > **Veja também:** [Uso](../usage.md) · [Erros](errors.md)
 
@@ -9,6 +9,44 @@ participantes.
 
 Os dois leitores leem o arquivo inteiro ou nenhum dado: qualquer linha fora do layout levanta
 `LayoutError`, com o número da linha. Valores são `Decimal`, sem passar por `float`.
+
+## Download do RCF no portal
+
+Precisa do Google Chrome e do extra `imercado`:
+
+```bash
+pip install "integrations-b3[imercado]"
+```
+
+```python
+from pathlib import Path
+
+from integrations_b3.imercado.portal import download_rcf, open_session
+
+with open_session(user, password=password, participant="0001", category="01") as session:
+    path = download_rcf(session, directory=Path("rcf"))
+```
+
+`open_session` abre uma janela do Chrome com perfil vazio e preenche usuário e senha. **O portal
+pede o segundo fator a alguns usuários e a outros não.** Se não pedir, a função segue sozinha; se pedir,
+uma pessoa o digita nessa janela, em até `login_timeout` segundos (300 por padrão), e sem ninguém na
+frente o resultado é `AuthenticationError`. Para quem não passa pelo segundo fator, `headless=True` abre o
+Chrome sem janela. Ao sair do bloco ela encerra a sessão no portal,
+mesmo depois de um erro; se isso falhar, emite um `RuntimeWarning` e fecha o navegador.
+
+`download_rcf` baixa o relatório que o portal mostra por padrão, o mais recente, e devolve o caminho do
+CSV.
+
+- O portal prende o participante ao login: quem opera dois abre duas sessões, uma depois da outra.
+- Chame `download_rcf` uma vez por sessão.
+- Um arquivo que já existe na pasta nunca é substituído: levanta `FileExistsError`. Use uma pasta para
+  cada participante.
+- O usuário precisa ter um único sistema na tela inicial do portal; com mais de um, levanta `PortalError`.
+- Os códigos de participante e de categoria são os que o portal lista.
+- O arquivo é lido antes de ser salvo: relatório vazio ou fora do layout levanta erro e não chega à pasta.
+- O endereço do portal só existe em algumas redes, como a do participante. Fora delas o erro é
+  `ERR_NAME_NOT_RESOLVED`.
+- Página que mudou levanta `PortalError` com o nome da etapa em `step`.
 
 ## Margem requerida: dois campos diferentes
 
@@ -57,6 +95,9 @@ vírgula decimal. As colunas são achadas pelo nome. Devolve uma tupla de `FundC
 quando o arquivo só tem o cabeçalho.
 
 - O mesmo fundo pode ter várias linhas, uma por corretora; todas são devolvidas.
+- **Conta com mais de um gestor vem repetida**, uma linha por gestor, com o mesmo valor. Antes de somar
+  `risk_without_principal`, fique com uma linha por `broker_code` e `account`.
+- O arquivo não diz o código do participante, e o nome dado pelo portal também não.
 - `risk_without_principal` mantém o sinal: perda é negativa.
 - Códigos e CNPJs são `str`, então os zeros à esquerda permanecem.
 - O arquivo precisa terminar com quebra de linha, como o portal grava: sem ela, a última linha pode
