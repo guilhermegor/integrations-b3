@@ -52,7 +52,7 @@ class PortalError(IntegrationsB3Error):
         Why it stopped.
     """
 
-    def __init__(self, step: str, *, reason: str) -> None:
+    def __init__(self, step: str, reason: str) -> None:  # noqa: PLR0917 -- rebuilt from both
         """Keep the step next to the message.
 
         Parameters
@@ -62,8 +62,19 @@ class PortalError(IntegrationsB3Error):
         reason : str
             Why it stopped.
         """
-        super().__init__(f"{step}: {reason}")
+        super().__init__(step, reason)
         self.step = step
+        self.reason = reason
+
+    def __str__(self) -> str:
+        """Join the step and the reason.
+
+        Returns
+        -------
+        str
+            The message.
+        """
+        return f"{self.step}: {self.reason}"
 
 
 class LayoutError(IntegrationsB3Error):

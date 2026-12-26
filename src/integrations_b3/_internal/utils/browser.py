@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Generator
 from contextlib import contextmanager
+import math
 import re
 from typing import NoReturn
 
@@ -46,10 +47,10 @@ def to_milliseconds(float_seconds: float) -> float:
     Raises
     ------
     ValueError
-        If it is not positive; Playwright reads zero as no limit.
+        If it is not positive and finite; Playwright reads zero as no limit.
     """
-    if float_seconds <= 0:
-        raise ValueError("a timeout must be positive")
+    if not 0 < float_seconds < math.inf:
+        raise ValueError("a timeout must be positive and finite")
     return float_seconds * _INT_MILLISECONDS
 
 
@@ -126,6 +127,7 @@ def open_page(float_timeout: float, *, bool_headless: bool) -> Generator[Page]:
     PortalError
         If the browser does not open.
     """
+    float_milliseconds = to_milliseconds(float_timeout)
     with portal_step("start the browser driver"):
         cls_manager = sync_playwright()
         cls_playwright = cls_manager.start()
@@ -133,7 +135,7 @@ def open_page(float_timeout: float, *, bool_headless: bool) -> Generator[Page]:
         with portal_step("open Chrome, which must be installed"):
             cls_browser = _launch(cls_playwright, bool_headless=bool_headless)
             cls_context = cls_browser.new_context()
-            cls_context.set_default_timeout(to_milliseconds(float_timeout))
+            cls_context.set_default_timeout(float_milliseconds)
             cls_page = cls_context.new_page()
         yield cls_page
     finally:

@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from functools import partial
+import math
 from pathlib import Path
 from secrets import token_hex
 import subprocess
@@ -366,6 +367,48 @@ def test_download_rcf_never_replaces_a_file(*, cls_portal: _FakePortal, tmp_path
         _download(tmp_path)
     assert (tmp_path / "report.csv").read_text() == "other participant"
     assert cls_portal.list_visits[-1] == "/idp/startSLO.ping"
+
+
+@pytest.mark.parametrize("float_timeout", [0, -1.0, math.inf, math.nan])
+def test_open_session_refuses_a_timeout_before_the_browser_opens(
+    *, cls_portal: _FakePortal, float_timeout: float
+) -> None:
+    """No password is typed with a wait that would never end.
+
+    Parameters
+    ----------
+    cls_portal : _FakePortal
+        The invented portal.
+    float_timeout : float
+        Seconds.
+    """
+    with (
+        pytest.raises(ValueError, match="positive and finite"),
+        open_session(
+            "invented-user",
+            password=_STR_PASSWORD,
+            participant="0001",
+            category="01",
+            login_timeout=float_timeout,
+        ),
+    ):
+        pass
+    assert cls_portal.list_headless == []
+
+
+def test_portal_without_the_extra_says_how_to_install_it() -> None:
+    """The plain error names only Playwright."""
+    str_code = (
+        "import sys; sys.modules['playwright'] = None; import integrations_b3.imercado.portal"
+    )
+    cls_run = subprocess.run(  # noqa: S603 -- constant code
+        [sys.executable, "-c", str_code],
+        capture_output=True,
+        encoding="utf-8",
+        check=False,
+        cwd=Path(browser.__file__).parents[3],
+    )
+    assert "integrations-b3[imercado]" in cls_run.stderr
 
 
 def test_package_root_works_without_the_extra() -> None:

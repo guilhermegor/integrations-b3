@@ -108,12 +108,13 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
     .. [1] B3. *Manual operacional iMercado Risco de Capital de Fundo*, updated 2024-12-04,
        section 3.1.
     """
+    float_login = to_milliseconds(login_timeout)
     with open_page(timeout, bool_headless=headless) as cls_page:
         with portal_step("open the login page"):
             cls_page.goto(_STR_APPS_URL)
         try:
             _submit_login(cls_page, str_user=user, str_password=password)
-            _wait_login(cls_page, float_timeout=login_timeout)
+            _wait_login(cls_page, float_milliseconds=float_login)
             cls_portal = _open_imercado(cls_page)
             _choose_participant(cls_portal, str_participant=participant, str_category=category)
             yield PortalSession(page=cls_portal)
@@ -174,7 +175,7 @@ def download_rcf(session: PortalSession, *, directory: Path) -> Path:
 
 @type_checker
 def _save(bytes_report: bytes, *, path_report: Path) -> None:
-    """Write a new file, under its final name only when it is complete.
+    """Write a new file, and remove it when the write fails.
 
     Parameters
     ----------
@@ -187,12 +188,17 @@ def _save(bytes_report: bytes, *, path_report: Path) -> None:
     ------
     FileExistsError
         If the file already exists.
+    OSError
+        If it cannot be written.
     """
-    if path_report.exists():
-        raise FileExistsError(path_report)
-    path_partial = path_report.with_name(f"{path_report.name}.partial")
-    path_partial.write_bytes(bytes_report)
-    path_partial.rename(path_report)
+    with path_report.open("xb") as cls_file:
+        try:
+            cls_file.write(bytes_report)
+            cls_file.flush()
+        except OSError:
+            cls_file.close()
+            path_report.unlink()
+            raise
 
 
 @type_checker
@@ -215,15 +221,15 @@ def _submit_login(cls_page: Page, *, str_user: str, str_password: str) -> None:
 
 
 @type_checker
-def _wait_login(cls_page: Page, *, float_timeout: float) -> None:
+def _wait_login(cls_page: Page, *, float_milliseconds: float) -> None:
     """Wait for the login to finish, by itself or by the person.
 
     Parameters
     ----------
     cls_page : Page
         The page after the password.
-    float_timeout : float
-        Seconds to wait.
+    float_milliseconds : float
+        Time to wait.
 
     Raises
     ------
@@ -232,10 +238,11 @@ def _wait_login(cls_page: Page, *, float_timeout: float) -> None:
     """
     with portal_step("wait for the login"):
         try:
-            cls_page.locator("#dataGridCards").wait_for(timeout=to_milliseconds(float_timeout))
+            cls_page.locator("#dataGridCards").wait_for(timeout=float_milliseconds)
         except BrowserTimeoutError:
             raise AuthenticationError(
-                f"the portal login was refused or not finished in {float_timeout:g} seconds"
+                "the portal login was refused or not finished in "
+                f"{float_milliseconds / 1000:g} seconds"
             ) from None
 
 
