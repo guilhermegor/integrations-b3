@@ -331,3 +331,33 @@ def test_send_write_that_fails_is_sent_once(*, obj_answer: object, int_status: i
             body={"value": Decimal("1.5")},
         )
     assert cls_write.call_count == 1
+
+
+@pytest.mark.parametrize(
+    ("obj_answer", "int_status"),
+    [
+        (requests.Timeout(), 200),
+        ("", 401),
+        ("", 500),
+    ],
+)
+@responses.activate
+def test_send_write_that_fails_raises(*, obj_answer: object, int_status: int) -> None:
+    """The caller always learns that a write failed.
+
+    Parameters
+    ----------
+    obj_answer : object
+        Body, or the exception of the transport.
+    int_status : int
+        Status of the answer.
+    """
+    _add_login()
+    responses.post(f"{_STR_BASE}/v1.0/account/1", body=obj_answer, status=int_status)
+    with open_session(_STR_USER, **_DICT_LOGIN) as session, pytest.raises(RequestError):
+        _send(
+            session,
+            str_method="POST",
+            str_path="/v1.0/account/1",
+            body={"value": Decimal("1.5")},
+        )

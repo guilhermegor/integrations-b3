@@ -7,6 +7,7 @@ from pathlib import Path
 from secrets import token_hex
 import subprocess
 import sys
+from unittest.mock import Mock
 
 from playwright.sync_api import Browser, BrowserContext, Playwright, Route
 import pytest
@@ -366,6 +367,27 @@ def test_download_rcf_never_replaces_a_file(*, cls_portal: _FakePortal, tmp_path
     with pytest.raises(FileExistsError):
         _download(tmp_path)
     assert (tmp_path / "report.csv").read_text() == "other participant"
+    assert cls_portal.list_visits[-1] == "/idp/startSLO.ping"
+
+
+def test_download_rcf_interrupted_save_leaves_no_file(
+    *, cls_portal: _FakePortal, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A part of a report never stays, so the next download is not refused by it.
+
+    Parameters
+    ----------
+    cls_portal : _FakePortal
+        The invented portal.
+    tmp_path : pathlib.Path
+        Where the report would be.
+    monkeypatch : pytest.MonkeyPatch
+        Interrupts the save once the bytes are on disk.
+    """
+    monkeypatch.setattr(Path, "rename", Mock(side_effect=KeyboardInterrupt))
+    with pytest.raises(KeyboardInterrupt):
+        _download(tmp_path)
+    assert list(tmp_path.iterdir()) == []
     assert cls_portal.list_visits[-1] == "/idp/startSLO.ping"
 
 

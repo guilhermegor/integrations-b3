@@ -13,6 +13,7 @@ from functools import partial, reduce
 from http import HTTPStatus
 import json
 import re
+from urllib.parse import quote
 from uuid import uuid4
 
 import requests
@@ -23,6 +24,7 @@ from integrations_b3.errors import AuthenticationError, RequestError
 
 _SET_AUTH_STATUS = frozenset({HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN})
 _INT_MESSAGE_LIMIT = 300
+_INT_EXPONENT_LIMIT = 50
 _RANGE_SUCCESS = range(200, 300)
 
 
@@ -72,7 +74,8 @@ def request_json(  # noqa: PLR0913 -- one keyword per part of an HTTP request
     RequestError
         If there is no answer, the status is another refusal, or the body is not JSON.
     TypeError
-        If the body holds a value JSON cannot take, such as a ``Decimal`` that is not finite.
+        If the body holds a value JSON cannot take, such as a ``Decimal`` that is not finite
+        or has an exponent beyond 50.
     """
     dict_content, obj_data = _encode_body(dict_form, json_body=json_body)
     try:
@@ -116,20 +119,41 @@ def _encode_body(
         return {}, dict_form
     str_mark = uuid4().hex
     str_text = json.dumps(
-        json_body, allow_nan=False, default=partial(_mark_decimal, str_mark=str_mark)
+        json_body, allow_nan=False, default=partial(_encode_extra, str_mark=str_mark)
     )
     str_body = re.sub(f'"{str_mark}([^"]*)"', r"\1", str_text)
     return {"Content-Type": "application/json"}, str_body.encode()
 
 
 @type_checker
-def _mark_decimal(obj_value: object, *, str_mark: str) -> str:
-    """Return the marked text of a ``Decimal``, the one extra type a body may hold.
+def _encode_extra(obj_value: object, *, str_mark: str) -> str | dict[object, object]:
+    """Return what ``json`` writes for a type it does not know: a mapping or a ``Decimal``.
 
     Parameters
     ----------
     obj_value : object
         A value ``json`` cannot write by itself.
+    str_mark : str
+        Mark to put before the digits of a ``Decimal``.
+
+    Returns
+    -------
+    str or dict[object, object]
+        The mapping as a ``dict``, or the marked digits.
+    """
+    if isinstance(obj_value, Mapping):
+        return dict(obj_value)
+    return _mark_decimal(obj_value, str_mark=str_mark)
+
+
+@type_checker
+def _mark_decimal(obj_value: object, *, str_mark: str) -> str:
+    """Return the marked text of a ``Decimal``.
+
+    Parameters
+    ----------
+    obj_value : object
+        The value.
     str_mark : str
         Mark to put before the digits.
 
@@ -141,9 +165,14 @@ def _mark_decimal(obj_value: object, *, str_mark: str) -> str:
     Raises
     ------
     TypeError
-        If the value is not a finite ``Decimal``.
+        If the value is of another type, or a ``Decimal`` that is not finite or whose exponent
+        would write a text of unbounded size.
     """
-    if not (isinstance(obj_value, Decimal) and obj_value.is_finite()):
+    if not (
+        isinstance(obj_value, Decimal)
+        and obj_value.is_finite()
+        and abs(int(obj_value.as_tuple().exponent)) <= _INT_EXPONENT_LIMIT
+    ):
         raise TypeError(f"a JSON body cannot hold this {type(obj_value).__name__}")
     return f"{str_mark}{obj_value:f}"
 
@@ -178,7 +207,8 @@ def _require_success(
     str_call : str
         Method and URL, for the message.
     tuple_secrets : tuple of str
-        Texts to mask in the quoted answer, before it is cut, so no part of one is left.
+        Texts to mask in the quoted answer, before it is cut, so no part of one is left. Each
+        is also masked as JSON and as a URL would write it.
 
     Raises
     ------
@@ -193,7 +223,11 @@ def _require_success(
     cls_error = {True: AuthenticationError, False: RequestError}[int_status in _SET_AUTH_STATUS]
     str_masked = reduce(
         lambda str_text, str_secret: str_text.replace(str_secret, "***"),
-        tuple_secrets,
+        [
+            str_form
+            for str_secret in sorted(tuple_secrets, key=len, reverse=True)
+            for str_form in (str_secret, json.dumps(str_secret)[1:-1], quote(str_secret, safe=""))
+        ],
         cls_response.text.strip(),
     )
     str_detail = str_masked[:_INT_MESSAGE_LIMIT]

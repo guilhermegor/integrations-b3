@@ -14,6 +14,7 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from uuid import uuid4
 import warnings
 
 from integrations_b3._internal.utils.browser import (
@@ -175,7 +176,10 @@ def download_rcf(session: PortalSession, *, directory: Path) -> Path:
 
 @type_checker
 def _save(bytes_report: bytes, *, path_report: Path) -> None:
-    """Write a new file, and remove it when the write fails.
+    """Write a new file, which gets its name only when it is complete.
+
+    Another program never sees a part of it, and an interrupted write leaves nothing behind.
+    Outside Windows, a file created between the check and the rename is replaced.
 
     Parameters
     ----------
@@ -191,14 +195,14 @@ def _save(bytes_report: bytes, *, path_report: Path) -> None:
     OSError
         If it cannot be written.
     """
-    with path_report.open("xb") as cls_file:
-        try:
-            cls_file.write(bytes_report)
-            cls_file.flush()
-        except OSError:
-            cls_file.close()
-            path_report.unlink()
-            raise
+    if path_report.exists():
+        raise FileExistsError(path_report)
+    path_partial = path_report.with_name(f"{path_report.name}.{uuid4().hex}.partial")
+    try:
+        path_partial.write_bytes(bytes_report)
+        path_partial.rename(path_report)
+    finally:
+        path_partial.unlink(missing_ok=True)
 
 
 @type_checker

@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 from pathlib import Path
+from types import MappingProxyType
 
 import pytest
 import requests
@@ -122,6 +123,7 @@ def test_request_json_ignores_netrc(*, tmp_path: Path, monkeypatch: pytest.Monke
         ({"a": [{"b": Decimal("1E+3")}]}, '{"a": [{"b": 1000}]}'),
         ({"value": Decimal("-1E-7")}, '{"value": -0.0000001}'),
         ({"text": "10.5", "flag": True}, '{"text": "10.5", "flag": true}'),
+        (MappingProxyType({"a": MappingProxyType({"b": 1})}), '{"a": {"b": 1}}'),
     ],
 )
 @responses.activate
@@ -144,7 +146,9 @@ def test_request_json_body_writes_each_decimal_digit(*, obj_body: object, str_se
     )
 
 
-@pytest.mark.parametrize("obj_value", [Decimal("NaN"), Decimal("Infinity"), object()])
+@pytest.mark.parametrize(
+    "obj_value", [Decimal("NaN"), Decimal("Infinity"), Decimal("1E+100000000"), object()]
+)
 def test_request_json_body_that_json_cannot_hold_raises(*, obj_value: object) -> None:
     """Nothing is sent when a value has no JSON form.
 
@@ -167,4 +171,36 @@ def test_request_json_refusal_masks_the_secrets_before_cutting() -> None:
             str_url=_STR_URL,
             float_timeout=1.0,
             tuple_secrets=("planted-secret-token",),
+        )
+
+
+@pytest.mark.parametrize(
+    "str_echo", ['pla"nted/secret+', 'pla\\"nted/secret+', "pla%22nted%2Fsecret%2B"]
+)
+@responses.activate
+def test_request_json_refusal_masks_an_encoded_secret(*, str_echo: str) -> None:
+    """A secret echoed as JSON or as a URL writes it is masked too.
+
+    Parameters
+    ----------
+    str_echo : str
+        One form of the secret.
+    """
+    responses.get(_STR_URL, body=str_echo, status=401)
+    with pytest.raises(AuthenticationError, match=r"401 \*\*\*$"):
+        request_json(
+            "GET", str_url=_STR_URL, float_timeout=1.0, tuple_secrets=('pla"nted/secret+',)
+        )
+
+
+@responses.activate
+def test_request_json_refusal_masks_a_secret_that_contains_another() -> None:
+    """The longer secret is masked first, so no part of it is left."""
+    responses.get(_STR_URL, body="planted-secret-token", status=401)
+    with pytest.raises(AuthenticationError, match=r"401 \*\*\*$"):
+        request_json(
+            "GET",
+            str_url=_STR_URL,
+            float_timeout=1.0,
+            tuple_secrets=("secret", "planted-secret-token"),
         )

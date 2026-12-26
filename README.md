@@ -27,7 +27,8 @@ Clientes Python para os sistemas da B3: LINE 5.0, simulador de margem CORE e iMe
 - **iMercado:** download do Risco de Capital do Fundo no portal e leitura dele e do IMBARQ014.
 - **LINE 5.0:** consulta e ajuste de limites de risco pré-negociação, com login; ainda não verificado
   no ambiente de certificação da B3.
-- Valores em `Decimal` e respostas em tipos imutáveis; nenhuma chamada recusada vira dado vazio.
+- Valores em `Decimal`; nenhuma chamada recusada vira dado vazio.
+- Respostas em tipos imutáveis no simulador e no iMercado; o LINE devolve o JSON como a B3 o envia.
 
 <!-- slug: documentation -->
 ## Documentação

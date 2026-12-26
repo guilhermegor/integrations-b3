@@ -49,7 +49,9 @@ def fetch_enty_all(
 
     Notes
     -----
-    The guide says the answer is paginated for documents, without saying how.
+    When the entities are documents the answer can be **one page only**: the guide says it is
+    paginated (p. 35) and shows neither the page fields nor how to ask for the next one, while
+    section 3.4 (p. 7) says the API has no pagination. Do not take it for the full list.
 
     References
     ----------

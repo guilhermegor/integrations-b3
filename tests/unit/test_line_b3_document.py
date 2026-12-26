@@ -541,7 +541,7 @@ def test_document_unsafe_identifier_raises_before_any_call(
         fn_call(line_session, str_code)
 
 
-@pytest.mark.parametrize(
+_REFUSED_LIMITS = pytest.mark.parametrize(
     ("fn_call", "dict_kwargs", "limits"),
     [
         (register_lmt, {"document_id": "a/b 1"}, {}),
@@ -837,6 +837,9 @@ def test_document_unsafe_identifier_raises_before_any_call(
         (register_lmt_v2, {"document_id": "a/b 1"}, {"sfd": Decimal("NaN")}),
     ],
 )
+
+
+@_REFUSED_LIMITS
 @responses.activate
 def test_document_refused_limit_is_never_sent(
     *,
@@ -861,6 +864,31 @@ def test_document_refused_limit_is_never_sent(
     with suppress(ValueError):
         fn_call(line_session, limits=limits, **dict_kwargs)
     assert len(responses.calls) == 0
+
+
+@_REFUSED_LIMITS
+def test_document_refused_limit_raises_value_error(
+    *,
+    line_session: LineSession,
+    fn_call: Callable[..., object],
+    dict_kwargs: dict[str, object],
+    limits: object,
+) -> None:
+    """The caller learns of the refusal, which is not an empty answer.
+
+    Parameters
+    ----------
+    line_session : LineSession
+        An open session.
+    fn_call : Callable[..., object]
+        Function under test.
+    dict_kwargs : dict[str, object]
+        Its other arguments.
+    limits : object
+        A body to refuse.
+    """
+    with pytest.raises(ValueError, match=r"^\w+Lmt: |^Lmt: "):
+        fn_call(line_session, limits=limits, **dict_kwargs)
 
 
 @pytest.mark.parametrize(

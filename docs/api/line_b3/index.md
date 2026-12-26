@@ -126,6 +126,7 @@ outras chamadas, os tokens são mascarados.
 | Corpo de `/riskProfile/{id}` | dois corpos diferentes | corpo livre | 36, 39 |
 | `DELETE` de `lmt/spxi` de um comitente | há um exemplo, nenhuma linha na tabela | não implementa | 16 |
 | `lmt/std/carrying` | só um exemplo | implementa | 16 |
+| Paginação de `riskProfile/enty` | a seção 3.4 diz que a API não pagina; a tabela diz que o retorno é paginado para documentos, sem dizer como | devolve o que vier: **pode ser só uma página** | 7, 35 |
 | Posição corrente | tabela `/vi/position/cur`, exemplo `/v1.0/position/cur` | `/v1.0` | 40, 41 |
 | Tipos de perfil | `/vi/profileType` | `/v1.0/profileType` | 44 |
 | Caminho das contas | exemplo `/v1.0/accounts`, tabela `/v1.0/account` | tabela | 11, 22 |
