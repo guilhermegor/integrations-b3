@@ -132,6 +132,10 @@ def test_read_rcf_header_only_is_empty(tmp_path: Path) -> None:
         ((), "line 1: missing or repeated columns DataReferencia"),
         ((_STR_HEADER, "", _STR_ROW), "line 2: 0 columns"),
         (
+            (_STR_HEADER, _STR_ROW.replace("24/12/2026", "24/12/2026 25:61:00")),
+            "line 2, DataReferencia: not a date",
+        ),
+        (
             (f"{_STR_HEADER};CodigoCorretora", f"{_STR_ROW};0008"),
             "line 1: missing or repeated columns CodigoCorretora",
         ),

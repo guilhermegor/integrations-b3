@@ -34,8 +34,8 @@ class _CollateralRecord(metaclass=TypeChecker):
 
     The layout gives ``valued_quantity``, ``distributed_quantity`` and ``blocked_quantity`` nine
     digits before the decimal point, and B3 cuts the digits above that: in its own example an
-    accepted quantity of 2870147502.59 comes with a valued quantity of 870147502.59. Use
-    ``accepted_quantity`` for a position of a billion units or more.
+    accepted quantity of 2870147502.59 comes with a valued quantity of 870147502.59. The digits
+    are missing from the file and cannot be recovered; the accepted quantity is another field.
 
     Attributes
     ----------

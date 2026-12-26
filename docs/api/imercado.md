@@ -40,8 +40,9 @@ diz o campo do layout correspondente. Códigos são `str`; os indicadores `1`/`2
 > **Quantidades cortadas pela B3.** Em `valued_quantity`, `distributed_quantity` e
 > `blocked_quantity`, o layout só reserva nove dígitos antes da vírgula, e a B3 corta o que passa
 > disso. No próprio exemplo dela, uma quantidade aceita de 2.870.147.502,59 vem com quantidade
-> valorizada de 870.147.502,59. O corte já vem no arquivo; para posições a partir de um bilhão de
-> unidades, use `accepted_quantity`.
+> valorizada de 870.147.502,59. O corte já vem no arquivo e o valor original não pode ser
+> recuperado. `accepted_quantity` vem inteira, mas é outro campo: não a use como se fosse a
+> quantidade valorizada.
 
 É recusada a linha sem 1.000 caracteres, com texto na reserva em branco, o tipo de registro desconhecido, a falta de header ou de
 trailer, o total do trailer diferente do número de linhas de detalhe e número, data, sinal ou

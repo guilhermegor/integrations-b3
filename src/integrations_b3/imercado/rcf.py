@@ -17,7 +17,7 @@ from integrations_b3._internal.utils.typing import TypeChecker, type_checker
 from integrations_b3.errors import LayoutError
 
 
-_STR_TIME = r"(?:[ T][0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:[.,][0-9]+)?)?)?"
+_STR_TIME = r"(?:[ T](?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9](?:[.,][0-9]+)?)?)?"
 _TUPLE_DATE_PATTERNS = (
     r"(?P<day>[0-9]{2})/(?P<month>[0-9]{2})/(?P<year>[0-9]{4})" + _STR_TIME,
     r"(?P<year>[0-9]{4})-(?P<month>[0-9]{2})-(?P<day>[0-9]{2})" + _STR_TIME,
