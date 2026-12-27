@@ -73,8 +73,8 @@ def open_session(  # noqa: PLR0913 -- one keyword per part of the access package
     ------
     ValueError
         If the environment is another one, or the key has a password.
-    FileNotFoundError
-        If the certificate or the key is not a file.
+    OSError
+        If the certificate or the key cannot be read: ``FileNotFoundError`` when it is not there.
     AuthenticationError
         If B3 refuses the credentials.
     RequestError
@@ -121,8 +121,8 @@ def _certificate(path_certificate: Path, *, path_key: Path) -> tuple[str, str]:
 
     Raises
     ------
-    FileNotFoundError
-        If one is not a file.
+    OSError
+        If one cannot be read: ``FileNotFoundError`` when it is not there.
     ValueError
         If the key has a password, which OpenSSL would ask for on the terminal.
     """

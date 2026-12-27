@@ -271,6 +271,7 @@ def _fetch_pages(
         not is_counted or len(list_records) == cls_first.int_records,
         str_message=f"{str_route}: {len(list_records)} of {cls_first.int_records} records came",
     )
+    _require(is_counted or bool(list_last), str_message=f"{str_route}: the last page is empty")
     return cls_first.dict_head, list_records
 
 
@@ -365,10 +366,11 @@ def _fetch_page(session: RcfSession, *, cls_query: _Query, int_page: int) -> _Pa
 
 
 @type_checker
-def _require_ok_status(dict_data: Mapping[str, object], *, str_route: str) -> None:
+def _require_ok_status(dict_data: Mapping[str, object], *, str_route: str) -> tuple[str, ...]:
     """Refuse a result B3 marks as not calculated (manual, section 3.1.6, p. 24).
 
-    The manual lists no codes. ``0`` with no message is the only answer taken as success.
+    The manual lists no codes. ``requestStatus`` ``0`` is success even with a message, as in the
+    manual's own example: refusing it would lose a result the caller paid for.
 
     Parameters
     ----------
@@ -376,6 +378,11 @@ def _require_ok_status(dict_data: Mapping[str, object], *, str_route: str) -> No
         The ``data`` object, which has ``status``.
     str_route : str
         Route, for the messages.
+
+    Returns
+    -------
+    tuple of str
+        ``messageStatus``, empty when B3 sends none.
 
     Raises
     ------
@@ -389,6 +396,7 @@ def _require_ok_status(dict_data: Mapping[str, object], *, str_route: str) -> No
     tuple_messages = _read_all(
         str, obj_value=dict_status.get("messageStatus") or [], str_name=str_route
     )
-    if int_code != _INT_STATUS_OK or tuple_messages:
+    if int_code != _INT_STATUS_OK:
         str_messages = "; ".join(tuple_messages)[:_INT_MESSAGE_LIMIT]
         raise SimulationError(f"requestStatus {int_code}: {str_messages}")
+    return tuple_messages

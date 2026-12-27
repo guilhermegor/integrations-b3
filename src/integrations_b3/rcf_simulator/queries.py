@@ -119,7 +119,8 @@ def fetch_reference_data(session: RcfSession) -> ReferenceData:
     """Fetch the calculation token and the accepted instruments (manual, 3.1.3, p. 13-15).
 
     The limit is read as ``liquidityResourceLimitQuantity`` (p. 14), or else as
-    ``liquidityResourceLimit``, which is how the table of p. 13 names it.
+    ``liquidityResourceLimit``: the table of p. 13 writes ``LiquidityResourceLimit``, with the
+    capital it also gives ``SecurityGroups``, whose JSON key is ``securityGroups``.
 
     Parameters
     ----------

@@ -10,11 +10,11 @@ References
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import get_type_hints
 
-from integrations_b3._internal.utils.typing import TypeChecker
+from integrations_b3._internal.utils.typing import TypeChecker, type_checker
 from integrations_b3._internal.utils.typing.validate import validate_type
 
 
@@ -24,7 +24,32 @@ class _Checked(metaclass=TypeChecker):
     def __post_init__(self) -> None:
         """Check each field, which the generated constructor would accept as it comes."""
         for str_name, obj_hint in get_type_hints(type(self)).items():
-            validate_type(getattr(self, str_name), expected_type=obj_hint, param_name=str_name)
+            _require_type(getattr(self, str_name), obj_hint=obj_hint, str_name=str_name)
+
+
+@type_checker
+def _require_type(obj_value: object, *, obj_hint: object, str_name: str) -> None:
+    """Refuse a value of another type, and a ``datetime`` where a date goes.
+
+    A ``datetime`` is a ``date`` to the checker, and would be sent with its time.
+
+    Parameters
+    ----------
+    obj_value : object
+        The value.
+    obj_hint : object
+        The annotation of the field.
+    str_name : str
+        Name of the field.
+
+    Raises
+    ------
+    TypeError
+        If the value is of another type.
+    """
+    validate_type(obj_value, expected_type=obj_hint, param_name=str_name)
+    if isinstance(obj_value, datetime):
+        raise TypeError(f"{str_name}: give a date, not a datetime")
 
 
 @dataclass(frozen=True)

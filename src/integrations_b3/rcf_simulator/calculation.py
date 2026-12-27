@@ -28,6 +28,7 @@ from integrations_b3.rcf_simulator._transport import (
     RcfSession,
     _fetch_pages,
     _require_ok_status,
+    _require_open,
     _send,
 )
 from integrations_b3.rcf_simulator.positions import RiskPosition
@@ -92,11 +93,14 @@ class FcrResult(metaclass=TypeChecker):
         Total RCF.
     lines : tuple of FcrLine
         RCF by instrument.
+    messages : tuple of str
+        ``status.messageStatus``; B3 can send text with a successful result (p. 24).
     """
 
     reference_date: date
     total_fcr: Decimal
     lines: tuple[FcrLine, ...]
+    messages: tuple[str, ...]
 
 
 @type_checker
@@ -127,7 +131,7 @@ def start_calculation(  # noqa: PLR0913 -- one keyword per part of the body
         A copied portfolio, sent by its token; ``None`` is a new one, with an empty token
         (p. 18). Its lines are not sent again.
     excluded_positions : Sequence[int], optional
-        ``position_identification`` of the copied lines to leave out.
+        ``position_identification`` of the copied lines to leave out; needs ``portfolio``.
 
     Returns
     -------
@@ -137,14 +141,20 @@ def start_calculation(  # noqa: PLR0913 -- one keyword per part of the body
     Raises
     ------
     ValueError
-        If there is no portfolio and no position.
+        If there is no portfolio and no position, or an exclusion without a portfolio.
     AuthenticationError
         If the session is closed or B3 refuses the token.
     RequestError
         If there is no answer, B3 refuses it or the answer has no token.
     """
-    if portfolio is None and not positions:
-        raise ValueError("a calculation needs a portfolio or at least one position")
+    _require_input(
+        portfolio is not None or bool(positions),
+        str_message="a calculation needs a portfolio or at least one position",
+    )
+    _require_input(
+        portfolio is not None or not excluded_positions,
+        str_message="an excluded position needs the portfolio it was copied from",
+    )
     dict_data = {
         "referenceData": {"referenceDataToken": reference_data.token},
         "riskPortfolioToken": "" if portfolio is None else portfolio.token,
@@ -153,6 +163,26 @@ def start_calculation(  # noqa: PLR0913 -- one keyword per part of the body
         "positionExclusions": [{"positionIdentification": i} for i in excluded_positions],
     }
     return _post_calculation(session, dict_data=dict_data)
+
+
+@type_checker
+def _require_input(is_ok: bool, *, str_message: str) -> None:
+    """Refuse a caller's input before anything is sent.
+
+    Parameters
+    ----------
+    is_ok : bool
+        The check.
+    str_message : str
+        What is wrong.
+
+    Raises
+    ------
+    ValueError
+        If the check failed.
+    """
+    if not is_ok:
+        raise ValueError(str_message)
 
 
 @type_checker
@@ -177,6 +207,7 @@ def _post_calculation(session: RcfSession, *, dict_data: Mapping[str, object]) -
         If there is no answer, B3 refuses it or the answer has no token.
     """
     str_route = "/fcr-calculation"
+    _require_open(session)
     try:
         obj_answer = _send(
             session,
@@ -222,7 +253,7 @@ def fetch_calculation(session: RcfSession, *, calculation_token: str) -> FcrResu
     AuthenticationError
         If the session is closed or B3 refuses the token.
     SimulationError
-        If ``status.requestStatus`` is not ``0`` or ``status.messageStatus`` has a message.
+        If ``status.requestStatus`` is not ``0``.
     RequestError
         If a page is refused, missing, inconsistent or in another format.
     """
@@ -235,7 +266,7 @@ def fetch_calculation(session: RcfSession, *, calculation_token: str) -> FcrResu
         str_path=f"/fcr-calculation/{quote(calculation_token, safe='')}",
         str_records="positions",
     )
-    _require_ok_status(dict_head, str_route=str_route)
+    tuple_messages = _require_ok_status(dict_head, str_route=str_route)
     dict_total = _object(dict_head, str_name="totalFcr", str_route=str_route)
     str_date = _text(dict_head, str_name="referenceDate", str_route=str_route)
     return FcrResult(
@@ -244,4 +275,5 @@ def fetch_calculation(session: RcfSession, *, calculation_token: str) -> FcrResu
             Decimal, obj_value=dict_total.get("value"), str_name=f"{str_route}: totalFcr"
         ),
         lines=_read_all(FcrLine, obj_value=list_lines, str_name=str_route),
+        messages=tuple_messages,
     )

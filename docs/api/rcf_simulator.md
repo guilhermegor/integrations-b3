@@ -79,7 +79,7 @@ with open_session(
 
 Para simular a cópia de uma carteira real, passe `portfolio=fetch_risk_portfolio(...)`. As linhas
 copiadas vão pelo token da cópia; `positions` acrescenta linhas e `excluded_positions` retira as
-copiadas pelo `position_identification`.
+copiadas pelo `position_identification` (sem `portfolio`, levanta `ValueError`).
 
 ## Funções
 
@@ -103,8 +103,8 @@ copiadas pelo `position_identification`.
 - **Valores são `Decimal`**, lidos do texto da resposta e escritos dígito a dígito no envio. Um
   `float` em uma posição levanta `TypeError`.
 - **Os erros não repetem** o texto da resposta, credenciais nem tokens: só a rota e o status. As
-  exceções são as mensagens de `status.messageStatus`, em `SimulationError`, e os nomes de campos
-  desconhecidos.
+  exceções são os nomes de campos desconhecidos e as mensagens de `status.messageStatus`, em
+  `SimulationError`. Num resultado com sucesso elas ficam em `FcrResult.messages`.
 - O TLS é sempre verificado. A chave precisa estar em PEM **sem senha**: com senha, `open_session`
   levanta `ValueError`.
 
@@ -117,9 +117,9 @@ Cada escolha abaixo é uma suposição, a conferir em certificação.
 | URL do token | p. 7 escreve `corsapp`; o diagrama da p. 7 e os exemplos da p. 9 escrevem `cors-app` | segue a p. 9 ao pé da letra, porque `cors-app` é também o das demais URLs: `/cors-app/api/oauth/token` em produção e `/api/cors-app/oauth/token` em certificação |
 | Logout | nenhum | esquece o token ao sair; ele vale na B3 até expirar |
 | Renovação do token | `expires_in` de 3600 no exemplo, sem renovação | não renova; depois de expirar, abra outra sessão |
-| `status.requestStatus` | sem lista de códigos; o exemplo da p. 24 traz `0` junto com a mensagem `"erro 1"` | só aceita `0` **sem** mensagem; qualquer outro caso levanta `SimulationError`, inclusive o exemplo do manual |
+| `status.requestStatus` | sem lista de códigos; o exemplo da p. 24 traz `0` junto com a mensagem `"erro 1"` | `0` é sucesso, com ou sem mensagem: o resultado é devolvido e os textos ficam em `FcrResult.messages`; outro código levanta `SimulationError` com as mensagens |
 | Paginação | `links` e `meta`, sem regra | usa `meta.totalPages` e `meta.totalRecords` e ignora `links`; os demais campos precisam ser iguais em todas as páginas |
-| `totalRecords` dos dados de referência | não diz o que é um registro | não confere a contagem, só as páginas |
+| `totalRecords` dos dados de referência | não diz o que é um registro | não confere a contagem, só as páginas, e recusa a última página vazia |
 | Limite de liquidez | `LiquidityResourceLimit` na tabela (p. 13), `liquidityResourceLimitQuantity` no exemplo (p. 14) | lê o do exemplo e, na falta dele, o da tabela |
 | Campos obrigatórios das respostas | só os exemplos | nos grupos de instrumentos e nas contas, todos; nas linhas do resultado, só `fcrValue` |
 | Corpo do `POST` | exemplo com `data` em volta; a tabela da p. 23 não mostra | segue o exemplo; `riskPortfolioToken` vai vazio em carteira nova (p. 18) |

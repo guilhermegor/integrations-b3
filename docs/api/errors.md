@@ -10,7 +10,7 @@ Módulo `integrations_b3.errors`.
 |------|----------|--------|
 | `IntegrationsB3Error` | `Exception` | base de todos os outros |
 | `RequestError` | `IntegrationsB3Error` | a B3 recusou a chamada, não respondeu ou respondeu em outro formato |
-| `AuthenticationError` | `RequestError` | resposta 401 ou 403: credencial recusada ou sessão expirada; no portal, login não concluído a tempo |
+| `AuthenticationError` | `RequestError` | resposta 401 ou 403 (no login do simulador de RCF, também 400): credencial recusada ou sessão expirada; no portal, login não concluído a tempo |
 | `PortalError` | `IntegrationsB3Error` | uma etapa do portal do iMercado não se completou |
 | `SimulationError` | `IntegrationsB3Error` | o simulador de margem ou o de RCF respondeu sem calcular |
 | `LayoutError` | `IntegrationsB3Error` | um arquivo não segue o layout; a mensagem traz a linha e o problema |
