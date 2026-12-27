@@ -9,6 +9,7 @@ A interface pública, agrupada pela divisão de nível superior do próprio cód
 | Grupo | Conteúdo |
 |-------|----------|
 | [Simulador de margem](margin_simulator.md) | Margem de uma carteira hipotética, sem login |
+| [Simulador de RCF](rcf_simulator.md) | Simulação do Risco de Capital de Fundo, com contrato e cobrança por simulação |
 | [iMercado](imercado.md) | Download do Risco de Capital do Fundo no portal e leitura dele e do IMBARQ014 |
 | [LINE 5.0](line_b3/index.md) | Limites e perfis de risco pré-negociação, com login |
 | [Erros](errors.md) | Os erros que todo módulo levanta |

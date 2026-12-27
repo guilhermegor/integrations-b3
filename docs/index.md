@@ -21,5 +21,6 @@ comandos ou calcula sobre as posições enviadas. Os arquivos que a B3 publica p
 | Módulo | Sistema | Login | Estado |
 |--------|---------|-------|--------|
 | [`margin_simulator`](api/margin_simulator.md) | Simulador de margem CORE | não | disponível |
+| [`rcf_simulator`](api/rcf_simulator.md) | Simulador de Risco de Capital de Fundo (RCF), cobrado por simulação | sim | escrito pelo manual, nunca conferido com a B3 |
 | [`imercado`](api/imercado.md) | iMercado: Risco de Capital do Fundo e IMBARQ014 | só no download | disponível |
 | [`line_b3`](api/line_b3/index.md) | LINE 5.0, controle de risco pré-negociação | sim | disponível, não verificado na certificação |

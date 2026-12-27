@@ -10,6 +10,7 @@ nav:
   - Referência da API:
       - Visão geral: api/index.md
       - Simulador de margem: api/margin_simulator.md
+      - Simulador de RCF: api/rcf_simulator.md
       - iMercado: api/imercado.md
       - LINE 5.0:
           - Sessão e regras: api/line_b3/index.md
