@@ -93,6 +93,28 @@ class _Page(metaclass=TypeChecker):
 
 
 @type_checker
+def _cause(err: RequestError) -> str:
+    """Return why a call failed, without B3's text, the URL or a token.
+
+    Parameters
+    ----------
+    err : RequestError
+        The error of the HTTP seam, which ends in the exception class or in the reason.
+
+    Returns
+    -------
+    str
+        The exception class when there was no answer, else the status, saying when the
+        answer was not JSON.
+    """
+    str_message = str(err)
+    if err.status is None:
+        return str_message.rsplit(": ", 1)[-1]
+    str_reason = " the answer is not JSON" if str_message.endswith("is not JSON") else ""
+    return f"{err.status}{str_reason}"
+
+
+@type_checker
 def _request_token(session: RcfSession, *, str_url: str, dict_form: Mapping[str, str]) -> str:
     """Ask for the access token, keeping B3's text out of the error.
 
@@ -129,9 +151,7 @@ def _request_token(session: RcfSession, *, str_url: str, dict_form: Mapping[str,
         cls_error = {True: AuthenticationError, False: RequestError}[
             err.status in _SET_REFUSED_LOGIN
         ]
-        raise cls_error(
-            f"POST {str_url}: {err.status or 'no answer'}", status=err.status
-        ) from None
+        raise cls_error(f"POST {str_url}: {_cause(err)}", status=err.status) from None
     return _text(obj_answer, str_name="access_token", str_route=f"POST {str_url}")
 
 
@@ -165,7 +185,7 @@ def _send(
 ) -> object:
     """Send one call with the access token, once.
 
-    An error names the route and the status only, never B3's text or a token.
+    An error names the route and the cause only, never B3's text or a token.
 
     Parameters
     ----------
@@ -209,9 +229,7 @@ def _send(
             tuple_cert=session.certificate,
         )
     except RequestError as err:
-        raise type(err)(
-            f"{str_method} {str_route}: {err.status or 'no answer'}", status=err.status
-        ) from None
+        raise type(err)(f"{str_method} {str_route}: {_cause(err)}", status=err.status) from None
 
 
 @type_checker

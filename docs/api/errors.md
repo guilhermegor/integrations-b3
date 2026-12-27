@@ -23,4 +23,4 @@ digitada.
 
 Nos demais, a mensagem repete o texto que a B3 respondeu, e esse texto pode citar o que foi enviado, como um
 código de negociação. O pacote não acrescenta parâmetros, corpo ou cabeçalhos. O [simulador de RCF](rcf_simulator.md) é a
-exceção: seus erros de chamada trazem só a rota e o status.
+exceção: seus erros de chamada trazem só a rota e a causa.

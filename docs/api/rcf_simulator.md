@@ -79,7 +79,7 @@ with open_session(
 
 Para simular a cópia de uma carteira real, passe `portfolio=fetch_risk_portfolio(...)`. As linhas
 copiadas vão pelo token da cópia; `positions` acrescenta linhas e `excluded_positions` retira as
-copiadas pelo `position_identification` (sem `portfolio`, levanta `ValueError`).
+copiadas pelo `position_identification` (um identificador que não está na cópia, ou sem `portfolio`, levanta `ValueError`).
 
 ## Funções
 
@@ -102,7 +102,8 @@ copiadas pelo `position_identification` (sem `portfolio`, levanta `ValueError`).
   confere ou dado que muda entre páginas levanta `RequestError`: nunca há resultado parcial.
 - **Valores são `Decimal`**, lidos do texto da resposta e escritos dígito a dígito no envio. Um
   `float` em uma posição levanta `TypeError`.
-- **Os erros não repetem** o texto da resposta, credenciais nem tokens: só a rota e o status. As
+- **Os erros não repetem** o texto da resposta, credenciais nem tokens: só a rota e a causa (o status
+  ou o nome da exceção de rede, como `ConnectTimeout` ou `ReadTimeout`). As
   exceções são os nomes de campos desconhecidos e as mensagens de `status.messageStatus`, em
   `SimulationError`. Num resultado com sucesso elas ficam em `FcrResult.messages`.
 - O TLS é sempre verificado. A chave precisa estar em PEM **sem senha**: com senha, `open_session`

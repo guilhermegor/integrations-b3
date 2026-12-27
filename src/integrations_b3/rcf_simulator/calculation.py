@@ -141,7 +141,8 @@ def start_calculation(  # noqa: PLR0913 -- one keyword per part of the body
     Raises
     ------
     ValueError
-        If there is no portfolio and no position, or an exclusion without a portfolio.
+        If there is no portfolio and no position, or an excluded id is not a line of the
+        portfolio.
     AuthenticationError
         If the session is closed or B3 refuses the token.
     RequestError
@@ -152,8 +153,8 @@ def start_calculation(  # noqa: PLR0913 -- one keyword per part of the body
         str_message="a calculation needs a portfolio or at least one position",
     )
     _require_input(
-        portfolio is not None or not excluded_positions,
-        str_message="an excluded position needs the portfolio it was copied from",
+        set(excluded_positions) <= _copied_ids(portfolio),
+        str_message="an excluded position is not a line of the copied portfolio",
     )
     dict_data = {
         "referenceData": {"referenceDataToken": reference_data.token},
@@ -163,6 +164,26 @@ def start_calculation(  # noqa: PLR0913 -- one keyword per part of the body
         "positionExclusions": [{"positionIdentification": i} for i in excluded_positions],
     }
     return _post_calculation(session, dict_data=dict_data)
+
+
+@type_checker
+def _copied_ids(portfolio: RiskPortfolio | None) -> set[int | None]:
+    """Return the ids of the copied lines, the only ones that can be excluded.
+
+    Parameters
+    ----------
+    portfolio : RiskPortfolio or None
+        The copy, with every line.
+
+    Returns
+    -------
+    set of int or None
+        ``position_identification`` of each line with a ``position``; empty without a copy.
+    """
+    tuple_lines = () if portfolio is None else portfolio.positions
+    return {
+        cls_line.position.position_identification for cls_line in tuple_lines if cls_line.position
+    }
 
 
 @type_checker

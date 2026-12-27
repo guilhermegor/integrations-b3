@@ -817,3 +817,67 @@ def test_open_session_in_production_uses_the_urls_of_p9(*, tuple_files: tuple[Pa
     responses.post(f"{str_host}/cors-app/api/oauth/token", body=_STR_TOKEN)
     with open_fake(tuple_files, str_environment="production") as cls_session:
         assert cls_session.base_url == f"{str_host}/api/cors-app/v2"
+
+
+def test_start_calculation_exclusion_outside_the_copy_raises(*, session: RcfSession) -> None:
+    """A mistyped id excludes nothing, so it must not cost a simulation.
+
+    Parameters
+    ----------
+    session : RcfSession
+        Open session.
+    """
+    add_get("/reference-data", str_body=page_body(_DICT_REFERENCE))
+    add_get("/risk-portfolio/", str_body=page_body(_DICT_PORTFOLIO))
+    cls_reference = fetch_reference_data(session)
+    cls_portfolio = fetch_risk_portfolio(session, participant_id="p", account_id="a")
+    with pytest.raises(ValueError, match="not a line"):
+        start_calculation(
+            session,
+            reference_data=cls_reference,
+            liquidity_resource=Decimal(0),
+            portfolio=cls_portfolio,
+            excluded_positions=[124],
+        )
+
+
+@pytest.mark.parametrize(
+    ("dict_answer", "str_reason"),
+    [
+        ({"body": requests.ConnectTimeout("secret text")}, "ConnectTimeout"),
+        ({"body": requests.ReadTimeout("secret text")}, "ReadTimeout"),
+        ({"body": "secret text"}, "200 the answer is not JSON"),
+        ({"status": 500, "body": "secret text"}, "500"),
+    ],
+)
+def test_fetch_risk_accounts_error_names_the_cause_only(
+    *, session: RcfSession, dict_answer: dict[str, object], str_reason: str
+) -> None:
+    """The cause tells a connect timeout from a read one, without any other text.
+
+    Parameters
+    ----------
+    session : RcfSession
+        Open session.
+    dict_answer : dict[str, object]
+        No answer, or a bad one.
+    str_reason : str
+        End of the message.
+    """
+    responses.get(f"{_STR_API}/risk-accounts", **dict_answer)
+    with pytest.raises(RequestError, match=rf"^GET /risk-accounts: {str_reason}$"):
+        fetch_risk_accounts(session)
+
+
+@responses.activate
+def test_open_session_without_an_answer_names_the_cause(*, tuple_files: tuple[Path, Path]) -> None:
+    """A certificate the server refuses is not the same as a timeout.
+
+    Parameters
+    ----------
+    tuple_files : tuple[Path, Path]
+        Certificate and key.
+    """
+    responses.post(_STR_TOKEN_URL, body=requests.exceptions.SSLError("secret text"))
+    with pytest.raises(RequestError, match=r"oauth/token: SSLError$"), open_fake(tuple_files):
+        pass
