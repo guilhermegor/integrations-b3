@@ -14,12 +14,14 @@ from responses import matchers
 from integrations_b3.errors import AuthenticationError, RequestError, SimulationError
 from integrations_b3.rcf_simulator import (
     Collateral,
+    OtcContract,
     Position,
     RcfSession,
     RiskAccount,
     RiskPosition,
     Security,
     SecurityGroup,
+    SwapLeg,
     fetch_calculation,
     fetch_reference_data,
     fetch_risk_accounts,
@@ -650,3 +652,49 @@ def test_fetch_risk_accounts_after_the_session_ends_raises(
         pass
     with pytest.raises(AuthenticationError, match="closed"):
         fetch_risk_accounts(cls_session)
+
+
+def test_start_calculation_writes_the_legs_of_an_otc_contract(
+    *, mock_b3: responses.RequestsMock, session: RcfSession
+) -> None:
+    """Nested lists keep B3's names and every digit (p. 26).
+
+    Parameters
+    ----------
+    mock_b3 : responses.RequestsMock
+        The fake.
+    session : RcfSession
+        Open session.
+    """
+    add_get("/reference-data", str_body=page_body(_DICT_REFERENCE))
+    mock_b3.post(f"{_STR_API}/fcr-calculation", body='{"data": {"riskCalculationToken": "c-1"}}')
+    start_calculation(
+        session,
+        positions=[
+            RiskPosition(
+                otc_contract=OtcContract(
+                    swap_legs=(SwapLeg(start_price=Decimal("22.54"), swap_leg_type=1),)
+                )
+            )
+        ],
+        reference_data=fetch_reference_data(session),
+        liquidity_resource=Decimal(0),
+    )
+    assert (
+        '"riskPositions": [{"otcContract": {"swapLegs": [{"startPrice": 22.54,'
+        ' "swapLegType": 1}]}}]'
+    ) in mock_b3.calls[-1].request.body.decode()
+
+
+def test_fetch_risk_portfolio_bad_date_raises(*, session: RcfSession) -> None:
+    """A date that is not ISO text is a changed answer.
+
+    Parameters
+    ----------
+    session : RcfSession
+        Open session.
+    """
+    dict_data = {**_DICT_PORTFOLIO, "calculationTimestamp": "21/07/2020"}
+    add_get("/risk-portfolio/", str_body=page_body(dict_data))
+    with pytest.raises(RequestError, match="not a date"):
+        fetch_risk_portfolio(session, participant_id="p", account_id="a")
