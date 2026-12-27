@@ -20,11 +20,15 @@
 
 Clientes Python para os sistemas da B3: LINE 5.0, simulador de margem CORE e iMercado (Risco de Capital do Fundo e IMBARQ014)
 
-<!-- optional section: delete it when the project has no feature list -->
 <!-- slug: features -->
 ## Funcionalidades
 
-- As capacidades que importam para quem usa, uma por linha.
+- **Simulador de margem CORE:** margem de uma carteira hipotética, sem login.
+- **iMercado:** download do Risco de Capital do Fundo no portal e leitura dele e do IMBARQ014.
+- **LINE 5.0:** consulta e ajuste de limites de risco pré-negociação, com login; ainda não verificado
+  no ambiente de certificação da B3.
+- Valores em `Decimal`; nenhuma chamada recusada vira dado vazio.
+- Respostas em tipos imutáveis no simulador e no iMercado; o LINE devolve o JSON como a B3 o envia.
 
 <!-- slug: documentation -->
 ## Documentação
@@ -66,8 +70,54 @@ no lugar, rode o `init` por `bash bin/poe_exec.sh init`, para que o bundle de CA
 <!-- slug: usage -->
 ### Uso
 
-Rode o projeto pelos pontos de entrada em `src/`; troque este parágrafo pelos comandos que as
-pessoas usuárias executam primeiro.
+```python
+from integrations_b3.margin_simulator import RiskPosition, calculate_risk
+
+result = calculate_risk([RiskPosition("DI1F29", long_quantity=1)])
+print(result.risk_without_collateral)  # margem exigida, em reais
+```
+
+Leitura de arquivos do iMercado já salvos em disco:
+
+```python
+from pathlib import Path
+
+from integrations_b3.imercado import read_imbarq014, read_rcf
+
+file = read_imbarq014(Path("IMBARQ014.txt"))
+for margin in file.required_margins:
+    print(margin.requester_investor_code, margin.initial_margin_call)  # o que falta aportar
+
+for row in read_rcf(Path("rcf.csv")):
+    print(row.account_cnpj, row.risk_without_principal)  # perda é negativa
+```
+
+Download no portal, com o extra `integrations-b3[imercado]` e o Chrome; se o portal pedir o segundo fator, uma pessoa o digita:
+
+```python
+from pathlib import Path
+
+from integrations_b3.imercado.portal import download_rcf, open_session
+
+with open_session(user, password=password, participant="0001", category="01") as session:
+    path = download_rcf(session, directory=Path("rcf"))
+```
+
+Limites no LINE 5.0, com o ambiente escolhido por quem chama (o que falta verificar está na
+[referência](https://guilhermegor.github.io/integrations-b3/latest/api/line_b3/)):
+
+```python
+from integrations_b3.line_b3 import account, open_session
+
+with open_session(
+    user,
+    password=password,
+    broker_code="0001",
+    category_code="01",
+    environment="certification",
+) as session:
+    limits = account.fetch_lmt(session, account_code="123")
+```
 
 <!-- slug: project-structure -->
 ## Estrutura do projeto
@@ -78,7 +128,7 @@ integrations-b3/
 ├── .specs/         specs de funcionalidades e trackers de backlog
 ├── bin/            scripts de gate e utilitários
 ├── docs/           documentação publicada
-├── src/            código da aplicação
+├── src/            código do pacote
 ├── tests/
 │   ├── unit/
 │   └── integration/
@@ -115,8 +165,10 @@ comunidade conhece; o `bin/poe_exec.sh` cobre os casos em que ele não basta:
 <!-- slug: public-api -->
 ## API pública
 
-A superfície pública é o que o `__init__.py` do pacote lista em `__all__`; tudo o que está em
-`_internal/` é privado.
+Importe do módulo de cada sistema: `integrations_b3.margin_simulator`,
+`integrations_b3.imercado`, `integrations_b3.line_b3` e `integrations_b3.errors`.
+Tudo o que está em `_internal/` é privado. Veja a
+[referência da API](https://guilhermegor.github.io/integrations-b3/latest/api/).
 
 <!-- slug: publishing -->
 ## Publicação
@@ -139,7 +191,7 @@ Este projeto é licenciado sob MIT; veja [LICENSE](LICENSE).
 <!-- slug: authors -->
 ## Autores
 
-- guilhermegor — [GitHub](https://github.com/guilhermegor) | [LinkedIn](https://www.linkedin.com/in/your-linkedin-handle)
+- guilhermegor — [GitHub](https://github.com/guilhermegor) | [LinkedIn](https://www.linkedin.com/in/guilhermegor)
 
 <!-- slug: useful-links -->
 ## Links úteis
@@ -150,5 +202,5 @@ Este projeto é licenciado sob MIT; veja [LICENSE](LICENSE).
 
 ---
 
-<sub>Gerado a partir do template lib-minimal via [BlueprintX](https://github.com/guilhermegor/blueprintx).</sub>
+<sub>Pacote comunitário, sem vínculo com a B3. Gerado a partir do template lib-minimal via [BlueprintX](https://github.com/guilhermegor/blueprintx).</sub>
 <!-- disclaimers and credits go inside the sub tag above, never in the body: e.g. "Unofficial, community library. Not affiliated with or endorsed by ORG_NAME." and "Logo photo by AUTHOR on Pexels." -->

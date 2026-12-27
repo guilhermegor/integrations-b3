@@ -19,6 +19,7 @@ layers:
       purecalendars: "BR business-day calendar, wrapped by utils.dates"
       win32com: "Outlook COM automation, wrapped by utils.ms_office.outlook_gateway (Windows only)"
       requests: "HTTP transport, wrapped by utils.http_downloader"
+      playwright: "browser automation of the B3 portals, wrapped by utils.browser"
       urllib3: "retry/backoff policy used by the download seam"
       defusedxml: "hardened XML parsing at the ingestion trust boundary"
       beartype: "runtime type-checking engine behind utils.typing"

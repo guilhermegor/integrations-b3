@@ -8,7 +8,11 @@ A interface pública, agrupada pela divisão de nível superior do próprio cód
 
 | Grupo | Conteúdo |
 |-------|----------|
-| [Referência](reference.md) | A superfície pública entregue desde o primeiro dia |
+| [Simulador de margem](margin_simulator.md) | Margem de uma carteira hipotética, sem login |
+| [iMercado](imercado.md) | Download do Risco de Capital do Fundo no portal e leitura dele e do IMBARQ014 |
+| [LINE 5.0](line_b3/index.md) | Limites e perfis de risco pré-negociação, com login |
+| [Erros](errors.md) | Os erros que todo módulo levanta |
+| [Índice de nomes](reference.md) | Todo nome público e a página dele |
 
 ## Fazendo esta seção crescer
 

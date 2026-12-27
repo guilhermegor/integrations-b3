@@ -50,8 +50,8 @@ as issues abertas e falha enquanto alguma não tiver o label `post-1.0`, nomeand
 
 Uma biblioteca Python traz `bin/check_unreachable_modules.py`, e o gate de lançamento o roda
 depois da verificação das issues abertas. Ele existe porque o deptry enxerga dependências não
-usadas, não módulos não usados: um seam do template que o pacote nunca ligou (`http_downloader`,
-`daily_cache`, `retry/` e assim por diante) continua em `src/`, e um módulo morto que importa um
+usadas, não módulos não usados: um seam do template que o pacote nunca ligou (um utilitário de
+`_internal/utils/`, por exemplo) continua em `src/`, e um módulo morto que importa um
 pacote de terceiros mantém essa dependência "em uso".
 
 - Um módulo é **público** quando nenhum segmento do seu caminho pontuado começa com `_`, exceto

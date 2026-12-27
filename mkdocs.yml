@@ -1,7 +1,7 @@
 site_name: integrations-b3
 site_description: "Clientes Python para os sistemas da B3: LINE 5.0, simulador de margem CORE e iMercado (Risco de Capital do Fundo e IMBARQ014)"
 repo_url: https://github.com/guilhermegor/integrations-b3
-copyright: 'Generated from the lib-minimal template via <a href="https://github.com/guilhermegor/blueprintx">BlueprintX</a>.'
+copyright: 'Pacote comunitário, sem vínculo com a B3. Generated from the lib-minimal template via <a href="https://github.com/guilhermegor/blueprintx">BlueprintX</a>.'
 nav:
   - Início: index.md
   - Guia:
@@ -9,7 +9,20 @@ nav:
       - Exemplos: examples.md
   - Referência da API:
       - Visão geral: api/index.md
-      - Referência: api/reference.md
+      - Simulador de margem: api/margin_simulator.md
+      - iMercado: api/imercado.md
+      - LINE 5.0:
+          - Sessão e regras: api/line_b3/index.md
+          - Contas: api/line_b3/account.md
+          - Comitentes: api/line_b3/document.md
+          - Operadores: api/line_b3/trader.md
+          - Perfis de risco: api/line_b3/risk_profile.md
+          - Participantes: api/line_b3/participant.md
+          - Monitoramento: api/line_b3/monitoring.md
+          - Referência: api/line_b3/reference.md
+          - Siglas: api/line_b3/siglas.md
+      - Erros: api/errors.md
+      - Índice de nomes: api/reference.md
   - Projeto:
       - FAQ: faq.md
       - Contribuindo: contributing.md
