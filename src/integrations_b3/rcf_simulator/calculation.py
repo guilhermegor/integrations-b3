@@ -1,0 +1,247 @@
+"""The simulation itself, in two steps: ask once, then fetch with the token as often as needed.
+
+References
+----------
+.. [1] B3. *Manual Webservice, API RCF (Risco de Capital de Fundo)*, version 1.0, January 2025,
+   section 3.1.6, p. 22-27.
+   https://www.b3.com.br/lumis/portal/file/fileDownload.jsp?fileId=8AE490CA93CEEB9201953D2DD6962A0F
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal
+from urllib.parse import quote
+
+from integrations_b3._internal.utils.typing import TypeChecker, type_checker
+from integrations_b3.errors import RequestError
+from integrations_b3.rcf_simulator._codec import (
+    _json_object,
+    _object,
+    _read,
+    _read_all,
+    _text,
+)
+from integrations_b3.rcf_simulator._transport import (
+    RcfSession,
+    _fetch_pages,
+    _require_ok_status,
+    _send,
+)
+from integrations_b3.rcf_simulator.positions import RiskPosition
+from integrations_b3.rcf_simulator.queries import ReferenceData, RiskPortfolio
+
+
+_SET_UNSAFE_CODES = frozenset({"", ".", ".."})
+
+
+@dataclass(frozen=True)
+class FcrLine(metaclass=TypeChecker):
+    """RCF of one instrument (manual, section 3.1.6, p. 24-25).
+
+    Attributes
+    ----------
+    fcr_value : decimal.Decimal
+        RCF of the line.
+    position_type_code : str or None
+        As B3 sends it.
+    operation_type_code : str or None
+        As B3 sends it.
+    security_id : str or None
+        Instrument identifier.
+    security_exchange_code : str or None
+        Exchange.
+    security_source_code : str or None
+        Source of the identifier.
+    symbol : str or None
+        Trading code.
+    asset_code : str or None
+        Asset.
+    position_quantity : decimal.Decimal or None
+        Quantity.
+    core0_flow_value : decimal.Decimal or None
+        ``core0FlowValue``.
+    mtm_flow_value : decimal.Decimal or None
+        ``mtmFlowValue``.
+    """
+
+    fcr_value: Decimal
+    position_type_code: str | None = None
+    operation_type_code: str | None = None
+    security_id: str | None = None
+    security_exchange_code: str | None = None
+    security_source_code: str | None = None
+    symbol: str | None = None
+    asset_code: str | None = None
+    position_quantity: Decimal | None = None
+    core0_flow_value: Decimal | None = None
+    mtm_flow_value: Decimal | None = None
+
+
+@dataclass(frozen=True)
+class FcrResult(metaclass=TypeChecker):
+    """RCF of a simulated portfolio (manual, section 3.1.6, p. 24-25).
+
+    Attributes
+    ----------
+    reference_date : datetime.date
+        ``referenceDate``.
+    total_fcr : decimal.Decimal
+        Total RCF.
+    lines : tuple of FcrLine
+        RCF by instrument.
+    """
+
+    reference_date: date
+    total_fcr: Decimal
+    lines: tuple[FcrLine, ...]
+
+
+@type_checker
+def start_calculation(  # noqa: PLR0913 -- one keyword per part of the body
+    session: RcfSession,
+    *,
+    positions: Sequence[RiskPosition] = (),
+    reference_data: ReferenceData,
+    liquidity_resource: Decimal,
+    portfolio: RiskPortfolio | None = None,
+    excluded_positions: Sequence[int] = (),
+) -> str:
+    """Ask for a simulation, **which B3 charges**, and return its token (manual, 3.1.6, p. 22-27).
+
+    The ``POST`` is sent once and never retried: after an error it may still have run.
+
+    Parameters
+    ----------
+    session : RcfSession
+        An open session.
+    positions : Sequence[RiskPosition], optional
+        Hypothetical lines; needed when there is no ``portfolio``.
+    reference_data : ReferenceData
+        From :func:`fetch_reference_data`.
+    liquidity_resource : Decimal
+        Liquidity resource.
+    portfolio : RiskPortfolio or None, optional
+        A copied portfolio, sent by its token; ``None`` is a new one, with an empty token
+        (p. 18). Its lines are not sent again.
+    excluded_positions : Sequence[int], optional
+        ``position_identification`` of the copied lines to leave out.
+
+    Returns
+    -------
+    str
+        The calculation token; keep it and pass it to :func:`fetch_calculation`.
+
+    Raises
+    ------
+    ValueError
+        If there is no portfolio and no position.
+    AuthenticationError
+        If the session is closed or B3 refuses the token.
+    RequestError
+        If there is no answer, B3 refuses it or the answer has no token.
+    """
+    if portfolio is None and not positions:
+        raise ValueError("a calculation needs a portfolio or at least one position")
+    dict_data = {
+        "referenceData": {"referenceDataToken": reference_data.token},
+        "riskPortfolioToken": "" if portfolio is None else portfolio.token,
+        "liquidityResource": {"value": liquidity_resource},
+        "riskPositions": [_json_object(cls_position) for cls_position in positions],
+        "positionExclusions": [{"positionIdentification": i} for i in excluded_positions],
+    }
+    return _post_calculation(session, dict_data=dict_data)
+
+
+@type_checker
+def _post_calculation(session: RcfSession, *, dict_data: Mapping[str, object]) -> str:
+    """Send the charged call once and return its token.
+
+    Parameters
+    ----------
+    session : RcfSession
+        An open session.
+    dict_data : Mapping[str, object]
+        The ``data`` object of the body.
+
+    Returns
+    -------
+    str
+        The calculation token.
+
+    Raises
+    ------
+    RequestError
+        If there is no answer, B3 refuses it or the answer has no token.
+    """
+    str_route = "/fcr-calculation"
+    try:
+        obj_answer = _send(
+            session,
+            str_method="POST",
+            str_route=str_route,
+            str_path=str_route,
+            json_body={"data": dict_data},
+        )
+        return _text(
+            _object(obj_answer, str_name="data", str_route=str_route),
+            str_name="riskCalculationToken",
+            str_route=str_route,
+        )
+    except RequestError as err:
+        raise type(err)(
+            f"{err}; not retried, because the simulation may have been charged", status=err.status
+        ) from None
+
+
+@type_checker
+def fetch_calculation(session: RcfSession, *, calculation_token: str) -> FcrResult:
+    """Fetch the result of a simulation (manual, section 3.1.6, p. 23-25).
+
+    The manual gives no polling interval, so there is no waiting loop: while the result is not
+    there, this raises and the caller calls it again with the same token.
+
+    Parameters
+    ----------
+    session : RcfSession
+        An open session.
+    calculation_token : str
+        From :func:`start_calculation`.
+
+    Returns
+    -------
+    FcrResult
+        Total and lines, from every page.
+
+    Raises
+    ------
+    ValueError
+        If the token is blank or a dot segment.
+    AuthenticationError
+        If the session is closed or B3 refuses the token.
+    SimulationError
+        If ``status.requestStatus`` is not ``0`` or ``status.messageStatus`` has a message.
+    RequestError
+        If a page is refused, missing, inconsistent or in another format.
+    """
+    if calculation_token.strip() in _SET_UNSAFE_CODES:
+        raise ValueError("the calculation token is blank or a dot segment")
+    str_route = "/fcr-calculation/{token}"
+    dict_head, list_lines = _fetch_pages(
+        session,
+        str_route=str_route,
+        str_path=f"/fcr-calculation/{quote(calculation_token, safe='')}",
+        str_records="positions",
+    )
+    _require_ok_status(dict_head, str_route=str_route)
+    dict_total = _object(dict_head, str_name="totalFcr", str_route=str_route)
+    str_date = _text(dict_head, str_name="referenceDate", str_route=str_route)
+    return FcrResult(
+        reference_date=_read(date, obj_value=str_date, str_name=f"{str_route}: referenceDate"),
+        total_fcr=_read(
+            Decimal, obj_value=dict_total.get("value"), str_name=f"{str_route}: totalFcr"
+        ),
+        lines=_read_all(FcrLine, obj_value=list_lines, str_name=str_route),
+    )

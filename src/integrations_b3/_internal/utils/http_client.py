@@ -39,6 +39,7 @@ def request_json(  # noqa: PLR0913 -- one keyword per part of an HTTP request
     dict_form: Mapping[str, str] | None = None,
     json_body: object = None,
     tuple_secrets: tuple[str, ...] = (),
+    tuple_cert: tuple[str, str] | None = None,
 ) -> object:
     """Send one request and return its JSON body.
 
@@ -61,6 +62,9 @@ def request_json(  # noqa: PLR0913 -- one keyword per part of an HTTP request
         same digits.
     tuple_secrets : tuple of str, optional
         Non-empty texts that are masked when B3's refusal quotes them.
+    tuple_cert : tuple of (str, str) or None, optional
+        Paths of the client certificate and of its key, for mutual TLS. The server is verified
+        either way.
 
     Returns
     -------
@@ -88,6 +92,7 @@ def request_json(  # noqa: PLR0913 -- one keyword per part of an HTTP request
             timeout=float_timeout,
             allow_redirects=False,
             auth=_no_ambient_auth,
+            cert=tuple_cert,
         )
     except requests.RequestException as err:
         raise RequestError(f"{str_method} {str_url}: {type(err).__name__}") from None
