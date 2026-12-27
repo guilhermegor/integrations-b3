@@ -150,8 +150,8 @@ def cls_portal(monkeypatch: pytest.MonkeyPatch) -> _FakePortal:
     return cls_fake
 
 
-def _download(path_dir: Path, *, bool_headless: bool = False) -> Path:
-    """Run the whole flow with short timeouts.
+def _download(path_dir: Path, *, bool_headless: bool = False, float_timeout: float = 30.0) -> Path:
+    """Run the whole flow.
 
     Parameters
     ----------
@@ -159,6 +159,9 @@ def _download(path_dir: Path, *, bool_headless: bool = False) -> Path:
         Where to save.
     bool_headless : bool, optional
         Ask for Chrome without a window.
+    float_timeout : float, optional
+        Seconds for the login and for each step. A test that waits for a step to break passes a
+        short one, because it waits for all of it.
 
     Returns
     -------
@@ -171,8 +174,8 @@ def _download(path_dir: Path, *, bool_headless: bool = False) -> Path:
         participant="0001",
         category="01",
         headless=bool_headless,
-        login_timeout=5.0,
-        timeout=5,
+        login_timeout=float_timeout,
+        timeout=float_timeout,
     ) as cls_session:
         return download_rcf(cls_session, directory=path_dir)
 
@@ -243,7 +246,7 @@ def test_open_session_logs_out_after_a_broken_step(
     """
     cls_portal.dict_pages["/iMercado/Resumo.aspx"] = "<ul id='menu_master'></ul>"
     with pytest.raises(PortalError, match="open the fund capital risk report: TimeoutError"):
-        _download(tmp_path)
+        _download(tmp_path, float_timeout=5.0)
     assert cls_portal.list_visits[-1] == "/idp/startSLO.ping"
 
 
@@ -261,7 +264,7 @@ def test_open_session_refuses_a_participant_the_portal_does_not_list(
     """
     cls_portal.dict_pages["/as/authorization.oauth2"] = "<select id='participant'></select>"
     with pytest.raises(PortalError, match="choose the participant"):
-        _download(tmp_path)
+        _download(tmp_path, float_timeout=5.0)
 
 
 def test_open_session_unfinished_login_is_an_authentication_error(
@@ -278,7 +281,7 @@ def test_open_session_unfinished_login_is_an_authentication_error(
     """
     cls_portal.dict_pages["/meusapps/home"] = "wrong password"
     with pytest.raises(AuthenticationError, match="refused or not finished in 5 seconds"):
-        _download(tmp_path)
+        _download(tmp_path, float_timeout=5.0)
 
 
 def test_open_session_names_the_network_error(*, cls_portal: _FakePortal, tmp_path: Path) -> None:
@@ -310,7 +313,7 @@ def test_open_session_logs_out_after_an_unfinished_login(
     """
     cls_portal.dict_pages["/meusapps/home"] = "slow page"
     with pytest.raises(AuthenticationError):
-        _download(tmp_path)
+        _download(tmp_path, float_timeout=5.0)
     assert cls_portal.list_visits[-1] == "/idp/startSLO.ping"
 
 
@@ -463,7 +466,7 @@ def test_open_session_never_shows_the_password_in_an_error(
     """
     cls_portal.dict_pages["/meusapps/"] = "<input id='username'><input id='password' disabled>"
     with pytest.raises(PortalError) as cls_caught:
-        _download(tmp_path)
+        _download(tmp_path, float_timeout=5.0)
     cls_error = cls_caught.value
     assert _STR_PASSWORD not in f"{cls_error}{cls_error.__cause__}{cls_error.__context__}"
 
