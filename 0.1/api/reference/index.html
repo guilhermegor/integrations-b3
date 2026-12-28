@@ -607,6 +607,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../rcf_simulator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulador de RCF
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../imercado/" class="md-nav__link">
         
   
@@ -651,10 +679,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
         
           
-          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="">
             
   
   
@@ -672,8 +700,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1038,6 +1066,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#simulador-de-rcf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Simulador de RCF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#line-50" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1290,6 +1329,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#simulador-de-rcf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Simulador de RCF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#line-50" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1321,7 +1371,8 @@
 
 
 <h1 id="indice-de-nomes-publicos"><strong>Índice de nomes públicos</strong><a class="headerlink" href="#indice-de-nomes-publicos" title="Permanent link">&para;</a></h1>
-<p>Os nomes da primeira tabela podem ser importados direto de <code>integrations_b3</code>. Os do LINE vêm do
+<p>Os nomes da primeira tabela podem ser importados direto de <code>integrations_b3</code>. Os do simulador de RCF
+vêm de <code>integrations_b3.rcf_simulator</code> (<a href="../rcf_simulator/">Simulador de RCF</a>) e os do LINE vêm do
 subpacote de cada assunto, como <code>integrations_b3.line_b3.account</code>.</p>
 <blockquote>
 <p><strong>Veja também:</strong> <a href="../">Visão geral</a></p>
@@ -1440,6 +1491,12 @@ subpacote de cada assunto, como <code>integrations_b3.line_b3.account</code>.</p
 </table>
 <p>As funções do portal precisam do extra <code>imercado</code>, então ficam só em
 <a href="../imercado/"><code>integrations_b3.imercado.portal</code></a>: <code>open_session</code>, <code>download_rcf</code> e <code>PortalSession</code>.</p>
+<h2 id="simulador-de-rcf">Simulador de RCF<a class="headerlink" href="#simulador-de-rcf" title="Permanent link">&para;</a></h2>
+<p><code>integrations_b3.rcf_simulator</code> exporta <code>open_session</code>, <code>RcfSession</code>, <code>fetch_reference_data</code>, <code>fetch_risk_accounts</code>,
+<code>fetch_risk_portfolio</code>, <code>start_calculation</code> e <code>fetch_calculation</code>; os tipos <code>ReferenceData</code>, <code>InstrumentGroup</code>,
+<code>OtcContractCodes</code>, <code>RiskAccount</code>, <code>RiskPortfolio</code>, <code>RiskPosition</code>, <code>Security</code>, <code>SecurityGroup</code>, <code>Collateral</code>,
+<code>Position</code>, <code>OtcContract</code>, <code>SwapLeg</code>, <code>OptionBarrier</code>, <code>Option</code>, <code>SecurityLending</code>, <code>FcrResult</code> e <code>FcrLine</code>
+(<a href="../rcf_simulator/">página</a>).</p>
 <h2 id="line-50">LINE 5.0<a class="headerlink" href="#line-50" title="Permanent link">&para;</a></h2>
 <p><code>integrations_b3.line_b3</code> exporta <code>open_session</code> e <code>LineSession</code> (<a href="../line_b3/">sessão</a>). As funções ficam
 em um subpacote por assunto.</p>

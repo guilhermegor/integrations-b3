@@ -14,7 +14,7 @@
         <link rel="prev" href="../">
       
       
-        <link rel="next" href="../imercado/">
+        <link rel="next" href="../rcf_simulator/">
       
       
         
@@ -639,6 +639,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#core0-core1-e-core2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CORE0, CORE1 e CORE2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#calculate_riskpositions-reference_datanone-liquidity_resource0-timeout300" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -737,6 +748,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../rcf_simulator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulador de RCF
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../imercado/" class="md-nav__link">
         
   
@@ -781,10 +820,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
         
           
-          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="">
             
   
   
@@ -802,8 +841,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1362,6 +1401,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#core0-core1-e-core2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CORE0, CORE1 e CORE2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#calculate_riskpositions-reference_datanone-liquidity_resource0-timeout300" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1470,6 +1520,66 @@
 <blockquote>
 <p><strong>Veja também:</strong> <a href="../../examples/">Exemplos</a> · <a href="../errors/">Erros</a></p>
 </blockquote>
+<hr />
+<h2 id="core0-core1-e-core2">CORE0, CORE1 e CORE2<a class="headerlink" href="#core0-core1-e-core2" title="Permanent link">&para;</a></h2>
+<p>A B3 aplica a metodologia CORE em três módulos de cálculo. O que os separa é a operação já estar
+alocada e quem a colateraliza: o comitente ou o participante de negociação pleno ou de liquidação.
+Seções e páginas abaixo são do
+<a href="https://www.b3.com.br/data/files/38/C7/92/BC/3508F910FC0436F9AC094EA8/Manual%20de%20Administracao%20de%20Risco%20da%20Camara%20B3.pdf"><em>Manual de Administração de Risco da Câmara B3</em></a>,
+de 06/07/2026; a divisão está na seção 7.2, p. 250.</p>
+<table>
+<thead>
+<tr>
+<th>Módulo</th>
+<th>Operações</th>
+<th>Quem colateraliza</th>
+<th>Compensação e risco</th>
+<th>Seção e página</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CORE0</td>
+<td>alocadas</td>
+<td>comitente</td>
+<td>avalia posições e garantias de cada comitente no seu pior cenário; as posições podem se compensar, e só este módulo usa a estratégia otimizada, que procura preservar <em>hedges</em></td>
+<td>7.7, p. 344; 7.4.2, p. 254-255; 7.4.2.7, p. 317-318</td>
+</tr>
+<tr>
+<td>CORE1</td>
+<td>não alocadas</td>
+<td>participante</td>
+<td>ganhos não compensam perdas, porque não se sabe se irão para o mesmo comitente</td>
+<td>7.8, p. 352-353</td>
+</tr>
+<tr>
+<td>CORE2</td>
+<td>alocadas, do mercado à vista</td>
+<td>participante</td>
+<td>soma as perdas, em um mesmo cenário, dos N comitentes de maior risco; a B3 define N, de no mínimo 2</td>
+<td>7.9.1, p. 355-357</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>No CORE1, as posições elegíveis ao recurso de liquidez são avaliadas juntas, como uma só
+  carteira, e as de operações estruturadas, por estrutura (seção 7.8, p. 353).</li>
+<li>Ainda no CORE1, ao risco das operações fora das contas máster elegíveis somam-se os maiores
+  riscos dessas contas, ao menos 2 (seção 7.8, p. 352 e 355).</li>
+<li>Só o mercado à vista admite colateral do participante: derivativos, empréstimos e as operações à
+  vista decorrentes de exercício de opção são sempre do comitente (seção 1.2.1, p. 12).</li>
+<li>O risco que o participante colateraliza não inclui posições de exercício de opção, de falha nem
+  de recompra (seção 1.2.1.1, p. 14-15).</li>
+</ul>
+<p><strong>Qual módulo o simulador usa:</strong> o
+<a href="https://www.b3.com.br/lumis/portal/file/fileDownload.jsp?fileId=8AA8D0CD6B86CEE5016B8B1846D51D76"><em>Manual Operacional Margin Simulator</em></a>
+da B3 (aviso "Importante!", p. 3; sem data impressa, PDF de 17/06/2019) diz que o Margin Simulator
+está ligado por uma API ao módulo CORE0. Esse manual descreve o acesso pelo suplemento do Excel; a
+<a href="https://www.b3.com.br/en_us/solutions/platforms/risk-management/risk-services/margin-simulator/">página do serviço</a>
+informa que a ferramenta também é acessada em <code>https://simulador.b3.com.br</code>, o site que este módulo
+consulta.</p>
+<p>Este pacote só consulta o simulador. O cálculo é assunto do
+<a href="https://github.com/guilhermegor/purecore-b3">purecore-b3</a>.</p>
 <hr />
 <h2 id="calculate_riskpositions-reference_datanone-liquidity_resource0-timeout300"><code>calculate_risk(positions, *, reference_data=None, liquidity_resource=0, timeout=30.0)</code><a class="headerlink" href="#calculate_riskpositions-reference_datanone-liquidity_resource0-timeout300" title="Permanent link">&para;</a></h2>
 <p>Calcula a margem de uma carteira não vazia, com até <code>MAX_POSITIONS</code> posições, e devolve um

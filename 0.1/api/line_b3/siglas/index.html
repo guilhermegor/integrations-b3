@@ -607,6 +607,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../rcf_simulator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulador de RCF
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../imercado/" class="md-nav__link">
         
   
@@ -653,10 +681,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" checked>
         
           
-          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="">
             
   
   
@@ -674,8 +702,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_3_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1362,7 +1390,7 @@
 <td><code>spxi</code>: <code>spci</code>, <code>spvi</code></td>
 <td>saldo potencial de venda ou compra por instrumento</td>
 <td>o saldo diário comprado e vendido de um instrumento</td>
-<td>contratos (derivativos) ou financeiro (ações e renda fixa privada), p. 24</td>
+<td>contratos (derivativos) ou financeiro (ações e renda fixa privada); nas opções, o cálculo considera o delta: BM&amp;F, quantidade e delta; Bovespa, em R$, quantidade, preço do ativo objeto e delta, p. 24</td>
 <td><code>spci: 20</code></td>
 <td><a href="https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf#page=23">cap. 5.1.1, p. 23</a></td>
 </tr>
@@ -1370,7 +1398,7 @@
 <td><code>tmox</code>: <code>tmoc</code>, <code>tmov</code></td>
 <td>tamanho máximo de oferta de compra e venda</td>
 <td>a quantidade máxima de uma ordem</td>
-<td>financeiro (renda variável e fixa) ou quantidade (derivativos), p. 33</td>
+<td>financeiro (renda variável e fixa) ou quantidade (derivativos), p. 33; nas opções, com o delta de D-1 em módulo: BM&amp;F, em quantidade: quantidade × |delta|, p. 36; Bovespa, em R$: quantidade × |delta| × preço do ativo objeto em D-1 × M1 × M2 (multiplicadores da especificação do contrato), p. 35</td>
 <td><code>tmoc: 20</code></td>
 <td><a href="https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf#page=32">cap. 5.1.2, p. 32</a></td>
 </tr>

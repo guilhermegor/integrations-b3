@@ -607,6 +607,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../rcf_simulator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulador de RCF
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../imercado/" class="md-nav__link">
         
   
@@ -651,10 +679,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
         
           
-          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="">
             
   
   
@@ -672,8 +700,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1281,7 +1309,7 @@
 <tr>
 <td><code>AuthenticationError</code></td>
 <td><code>RequestError</code></td>
-<td>resposta 401 ou 403: credencial recusada ou sessão expirada; no portal, login não concluído a tempo</td>
+<td>resposta 401 ou 403 (no login do simulador de RCF, também 400): credencial recusada ou sessão expirada; no portal, login não concluído a tempo</td>
 </tr>
 <tr>
 <td><code>PortalError</code></td>
@@ -1291,7 +1319,7 @@
 <tr>
 <td><code>SimulationError</code></td>
 <td><code>IntegrationsB3Error</code></td>
-<td>o simulador de margem respondeu sem calcular</td>
+<td>o simulador de margem ou o de RCF respondeu sem calcular</td>
 </tr>
 <tr>
 <td><code>LayoutError</code></td>
@@ -1305,7 +1333,9 @@ JSON. É <code>None</code> quando não houve resposta ou quando o JSON veio sem 
 <p><code>PortalError.step</code> é o nome da etapa. O texto do navegador não é repetido, porque pode conter a senha
 digitada.</p>
 <p>Nos demais, a mensagem repete o texto que a B3 respondeu, e esse texto pode citar o que foi enviado, como um
-código de negociação. O pacote não acrescenta parâmetros, corpo ou cabeçalhos.</p>
+código de negociação. O pacote não acrescenta parâmetros, corpo ou cabeçalhos. O <a href="../rcf_simulator/">simulador de RCF</a> é a
+exceção: seus erros de chamada trazem só a rota e a causa. Já um resultado recusado levanta
+<code>SimulationError</code> com o texto de <code>messageStatus</code> que a B3 respondeu.</p>
 
 
 
