@@ -1,7 +1,4 @@
-"""Client of B3's public margin simulator (CORE), which needs no login.
-
-The simulator computes the margin of a hypothetical portfolio with the clearing house's own
-risk engine, on the prices and scenarios of the last session.
+"""Reference data, positions and calculation of the margin simulator (CORE).
 
 References
 ----------

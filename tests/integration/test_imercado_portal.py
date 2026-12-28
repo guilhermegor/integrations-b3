@@ -171,8 +171,8 @@ def _download(path_dir: Path, *, bool_headless: bool = False, float_timeout: flo
     with open_session(
         "invented-user",
         password=_STR_PASSWORD,
-        participant="0001",
-        category="01",
+        participant_code="0001",
+        category_code="01",
         headless=bool_headless,
         login_timeout=float_timeout,
         timeout=float_timeout,
@@ -412,8 +412,8 @@ def test_open_session_refuses_a_timeout_before_the_browser_opens(
         open_session(
             "invented-user",
             password=_STR_PASSWORD,
-            participant="0001",
-            category="01",
+            participant_code="0001",
+            category_code="01",
             login_timeout=float_timeout,
         ),
     ):

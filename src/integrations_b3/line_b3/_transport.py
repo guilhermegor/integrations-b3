@@ -40,7 +40,7 @@ class LineSession(metaclass=TypeChecker):
     ----------
     base_url : str
         Address of the environment, ending in ``/api``.
-    broker_code : str
+    participant_code : str
         Trading participant code of the login.
     category_code : str
         Category code of the participant.
@@ -55,7 +55,7 @@ class LineSession(metaclass=TypeChecker):
     """
 
     base_url: str
-    broker_code: str
+    participant_code: str
     category_code: str
     timeout: float
     access_token: str = field(default="", repr=False)
@@ -315,7 +315,7 @@ def _store_tokens(
         str_header=str_header,
         dict_form={
             **dict_grant,
-            "brokerCode": session.broker_code,
+            "brokerCode": session.participant_code,
             "categoryCode": session.category_code,
         },
     )

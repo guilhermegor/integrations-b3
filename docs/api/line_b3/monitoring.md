@@ -12,7 +12,7 @@ from integrations_b3.line_b3 import monitoring, open_session
 with open_session(
     user,
     password=password,
-    broker_code=broker_code,
+    participant_code=participant_code,
     category_code=category_code,
     environment="certification",
 ) as session:
@@ -49,7 +49,7 @@ O guia v5 **não lista** `fetch_system_events`: o endereço vem do cliente antig
 | Função | Chamada | Seção | Página |
 |--------|---------|-------|--------|
 | `fetch_position_history(session, *, body)` | `POST /v1.0/position/hstry` | 5.8 | 40 |
-| `fetch_current_positions(session, *, broker_code, ent_code)` | `GET /v1.0/position/cur` | 5.8 | 40 |
+| `fetch_current_positions(session, *, participant_code, entity_code)` | `GET /v1.0/position/cur` | 5.8 | 40 |
 
 ### system event
 

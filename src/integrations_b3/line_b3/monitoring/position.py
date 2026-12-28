@@ -54,7 +54,7 @@ def fetch_position_history(session: LineSession, *, body: Mapping[str, object]) 
 
 @type_checker
 def fetch_current_positions(
-    session: LineSession, *, broker_code: str | int, ent_code: str | int
+    session: LineSession, *, participant_code: str | int, entity_code: str | int
 ) -> list[object] | dict[str, object]:
     """Fetch the current positions.
 
@@ -62,10 +62,10 @@ def fetch_current_positions(
     ----------
     session : LineSession
         An open session.
-    broker_code : str or int
-        Participant code.
-    ent_code : str or int
-        Entity code.
+    participant_code : str or int
+        Participant code (``brokerCode``).
+    entity_code : str or int
+        Entity code (``entCode``).
 
     Returns
     -------
@@ -87,5 +87,5 @@ def fetch_current_positions(
     return _fetch_any(
         session,
         str_path="/v1.0/position/cur",
-        params={"brokerCode": str(broker_code), "entCode": str(ent_code)},
+        params={"brokerCode": str(participant_code), "entCode": str(entity_code)},
     )

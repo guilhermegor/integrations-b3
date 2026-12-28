@@ -12,7 +12,7 @@ from integrations_b3.line_b3 import reference, open_session
 with open_session(
     user,
     password=password,
-    broker_code=broker_code,
+    participant_code=participant_code,
     category_code=category_code,
     environment="certification",
 ) as session:
@@ -38,8 +38,8 @@ O guia v5 **não lista** `fetch_symbols` e `fetch_symbol`: o endereço vem do cl
 | `fetch_terms(session, *, symbol=None)` | `GET /v1.0/exchangeLimits/terms` | 5.9 | 41 |
 | `fetch_irmkt(session)` | `GET /v1.0/exchangeLimits/irmkt` | 5.9 | 41 |
 | `fetch_participants(session)` | `GET /v1.0/exchangeLimits/participant` | 5.9 | 42 |
-| `fetch_spxi(session, *, broker_code)` | `GET /v1.0/exchangeLimits/spxi/{broker_code}` | 5.9 | 42 |
-| `fetch_participant(session, *, broker_code)` | `GET /v1.0/exchangeLimits/participant/{broker_code}` | 5.9 | 42 |
+| `fetch_spxi(session, *, participant_code)` | `GET /v1.0/exchangeLimits/spxi/{participant_code}` | 5.9 | 42 |
+| `fetch_participant(session, *, participant_code)` | `GET /v1.0/exchangeLimits/participant/{participant_code}` | 5.9 | 42 |
 | `fetch_find_instruments(session, *, body)` | `POST /v1.0/exchangeLimits/findInstruments` | 5.9 | 43 |
 
 ### auxiliary

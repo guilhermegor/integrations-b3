@@ -14,7 +14,7 @@ from integrations_b3.line_b3 import account, open_session
 with open_session(
     user,
     password=password,
-    broker_code=broker_code,
+    participant_code=participant_code,
     category_code=category_code,
     environment="certification",
 ) as session:

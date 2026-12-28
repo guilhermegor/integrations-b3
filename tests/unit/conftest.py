@@ -16,7 +16,7 @@ def line_session() -> LineSession:
     """
     return LineSession(
         base_url="https://api.line.trd.cert.bvmfnet.com.br/api",
-        broker_code="0001",
+        participant_code="0001",
         category_code="01",
         timeout=1.0,
         access_token="dummy-access",  # noqa: S106 -- invented

@@ -133,7 +133,11 @@ def test_doc_blocks_are_found() -> None:
     [
         ("from integrations_b3.imercado import read_rcf\nread_rcf(nope=1)\n", TypeError),
         ("import integrations_b3.imercado as m\nm.read_rcf(nope=1)\n", TypeError),
-        ("import integrations_b3\nintegrations_b3.read_rcf(nope=1)\n", TypeError),
+        (
+            "import integrations_b3.imercado\nintegrations_b3.imercado.read_rcf(nope=1)\n",
+            TypeError,
+        ),
+        ("import integrations_b3\nintegrations_b3.read_rcf(nope=1)\n", AttributeError),
         ("from integrations_b3.imercado import read_rcf\nread_rcf(*('a', 'b'))\n", AssertionError),
         ("from integrations_b3.imercado import nope\n", AttributeError),
         ("import integrations_b3.nope\n", ModuleNotFoundError),

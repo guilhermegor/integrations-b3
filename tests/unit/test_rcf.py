@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from integrations_b3 import LayoutError, read_rcf
+from integrations_b3.errors import LayoutError
+from integrations_b3.imercado import read_rcf
 
 
 _STR_HEADER = (
@@ -45,7 +46,7 @@ def _write(path_dir: Path, *tuple_lines: str) -> Path:
     ("str_field", "expected"),
     [
         ("reference_date", date(2026, 12, 24)),
-        ("broker_code", "0007"),
+        ("participant_code", "0007"),
         ("account", "00123"),
         ("account_cnpj", "00000000000191"),
         ("controller_cnpj", "00000000000434"),
@@ -99,7 +100,7 @@ def test_read_rcf_finds_columns_by_name(tmp_path: Path) -> None:
     """
     str_header = ";".join(reversed(_STR_HEADER.split(";")))
     str_row = ";".join(reversed(_STR_ROW.split(";")))
-    assert read_rcf(_write(tmp_path, str_header, str_row))[0].broker_code == "0007"
+    assert read_rcf(_write(tmp_path, str_header, str_row))[0].participant_code == "0007"
 
 
 def test_read_rcf_returns_one_row_per_broker(tmp_path: Path) -> None:
@@ -112,7 +113,7 @@ def test_read_rcf_returns_one_row_per_broker(tmp_path: Path) -> None:
     """
     str_other = _STR_ROW.replace(";0007;", ";0008;")
     tuple_rows = read_rcf(_write(tmp_path, _STR_HEADER, _STR_ROW, str_other))
-    assert [cls_row.broker_code for cls_row in tuple_rows] == ["0007", "0008"]
+    assert [cls_row.participant_code for cls_row in tuple_rows] == ["0007", "0008"]
 
 
 def test_read_rcf_header_only_is_empty(tmp_path: Path) -> None:

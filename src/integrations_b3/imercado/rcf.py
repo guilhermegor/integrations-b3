@@ -32,9 +32,9 @@ class FundCapitalRisk(metaclass=TypeChecker):
     ----------
     reference_date : datetime.date
         ``DataReferencia``.
-    broker_code : str
+    participant_code : str
         ``CodigoCorretora``.
-    broker_name : str
+    participant_name : str
         ``RazaoSocialCorretora``.
     account : str
         ``Conta``.
@@ -59,8 +59,8 @@ class FundCapitalRisk(metaclass=TypeChecker):
     """
 
     reference_date: date
-    broker_code: str
-    broker_name: str
+    participant_code: str
+    participant_name: str
     account: str
     account_cnpj: str
     account_name: str
@@ -125,8 +125,8 @@ def _amount(str_raw: str) -> Decimal:
 
 _TUPLE_COLUMNS: tuple[tuple[str, str, Callable[[str], object]], ...] = (
     ("DataReferencia", "reference_date", _reference_date),
-    ("CodigoCorretora", "broker_code", str),
-    ("RazaoSocialCorretora", "broker_name", str),
+    ("CodigoCorretora", "participant_code", str),
+    ("RazaoSocialCorretora", "participant_name", str),
     ("Conta", "account", str),
     ("CnpjConta", "account_cnpj", str),
     ("RazaoSocialConta", "account_name", str),
@@ -146,7 +146,7 @@ def read_rcf(path: Path) -> tuple[FundCapitalRisk, ...]:
 
     The same fund can have several rows, one for each broker; every row is returned. An account
     with several managers is repeated, one row for each, with the same value: keep one row for
-    each ``broker_code`` and ``account`` before adding ``risk_without_principal``.
+    each ``participant_code`` and ``account`` before adding ``risk_without_principal``.
 
     Parameters
     ----------

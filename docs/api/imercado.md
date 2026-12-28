@@ -23,7 +23,12 @@ from pathlib import Path
 
 from integrations_b3.imercado.portal import download_rcf, open_session
 
-with open_session(user, password=password, participant=participant, category=category) as session:
+with open_session(
+    user,
+    password=password,
+    participant_code=participant_code,
+    category_code=category_code,
+) as session:
     path = download_rcf(session, directory=Path("rcf"))
 ```
 
@@ -97,7 +102,7 @@ quando o arquivo só tem o cabeçalho.
 
 - O mesmo fundo pode ter várias linhas, uma por corretora; todas são devolvidas.
 - **Conta com mais de um gestor vem repetida**, uma linha por gestor, com o mesmo valor. Antes de somar
-  `risk_without_principal`, fique com uma linha por `broker_code` e `account`.
+  `risk_without_principal`, fique com uma linha por `participant_code` e `account`.
 - O arquivo não diz o código do participante, e o nome dado pelo portal também não.
 - `risk_without_principal` mantém o sinal: perda é negativa.
 - Códigos e CNPJs são `str`, então os zeros à esquerda permanecem.

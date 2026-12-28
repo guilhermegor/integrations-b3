@@ -35,8 +35,8 @@ Fontes da B3:
 
 ## Uso
 
-Os nomes vêm de `integrations_b3.rcf_simulator`, e não da raiz do pacote, que já tem um
-`RiskPosition` e um `ReferenceData` do simulador de margem.
+Os nomes vêm de `integrations_b3.rcf_simulator`. O simulador de margem tem outro `RiskPosition` e
+outro `ReferenceData`, em `integrations_b3.margin_simulator`.
 
 ```python
 from decimal import Decimal

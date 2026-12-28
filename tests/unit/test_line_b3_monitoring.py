@@ -117,7 +117,7 @@ _RE_ANY = re.compile(r".*")
         ),
         (
             fetch_current_positions,
-            {"broker_code": 7, "ent_code": 7},
+            {"participant_code": 7, "entity_code": 7},
             "GET",
             "/v1.0/position/cur?brokerCode=7&entCode=7",
             None,
@@ -227,7 +227,7 @@ def test_monitoring_function_sends_the_request_of_its_endpoint(  # noqa: PLR0913
         (fetch_alert_full_detail, {"alert_seq": 7}, "7"),
         (fetch_alert_cfgtn, {"filters": {"k": "v w"}}, "{}"),
         (fetch_position_history, {"body": {"name": "x"}}, "{}"),
-        (fetch_current_positions, {"broker_code": 7, "ent_code": 7}, "7"),
+        (fetch_current_positions, {"participant_code": 7, "entity_code": 7}, "7"),
         (fetch_system_events, {"body": {"name": "x"}}, "{}"),
         (fetch_risk_entity, {"filters": {"k": "v w"}}, "7"),
         (fetch_risk_instrument, {"filters": {"k": "v w"}}, "7"),

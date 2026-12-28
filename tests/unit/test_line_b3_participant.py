@@ -64,7 +64,7 @@ _RE_ANY = re.compile(r".*")
         ),
         (
             fetch_lmt_cap_b3,
-            {"broker_code": "a/b 1"},
+            {"participant_code": "a/b 1"},
             "GET",
             "/v2.0/participant/a%2Fb%201/lmt/capB3",
             None,
@@ -126,7 +126,7 @@ def test_participant_function_sends_the_request_of_its_endpoint(  # noqa: PLR091
         (fetch_base, {}, "7"),
         (fetch_pco, {"filters": {"k": "v w"}}, "{}"),
         (fetch_link, {"filters": {"k": "v w"}}, "{}"),
-        (fetch_lmt_cap_b3, {"broker_code": "a/b 1"}, "7"),
+        (fetch_lmt_cap_b3, {"participant_code": "a/b 1"}, "7"),
     ],
 )
 @responses.activate
@@ -161,7 +161,7 @@ def test_participant_query_answered_in_another_shape_raises(
     "fn_call",
     [
         lambda session, str_code: fetch(session, participant_id=str_code, **{}),
-        lambda session, str_code: fetch_lmt_cap_b3(session, broker_code=str_code, **{}),
+        lambda session, str_code: fetch_lmt_cap_b3(session, participant_code=str_code, **{}),
     ],
 )
 def test_participant_unsafe_identifier_raises_before_any_call(

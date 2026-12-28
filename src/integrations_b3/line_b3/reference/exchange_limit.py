@@ -265,14 +265,14 @@ def fetch_participants(session: LineSession) -> list[object]:
 
 
 @type_checker
-def fetch_spxi(session: LineSession, *, broker_code: str | int) -> list[object]:
+def fetch_spxi(session: LineSession, *, participant_code: str | int) -> list[object]:
     """Fetch the exchange's ``spxi`` limits of one broker.
 
     Parameters
     ----------
     session : LineSession
         An open session.
-    broker_code : str or int
+    participant_code : str or int
         Broker (``brokerCode``).
 
     Returns
@@ -294,18 +294,20 @@ def fetch_spxi(session: LineSession, *, broker_code: str | int) -> list[object]:
     .. [1] B3. *Guia API LINE 5.0*, version 5, July 2026, section 5.9, p. 42.
        https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
     """
-    return _fetch_list(session, str_path=f"/v1.0/exchangeLimits/spxi/{_quote_code(broker_code)}")
+    return _fetch_list(
+        session, str_path=f"/v1.0/exchangeLimits/spxi/{_quote_code(participant_code)}"
+    )
 
 
 @type_checker
-def fetch_participant(session: LineSession, *, broker_code: str | int) -> dict[str, object]:
+def fetch_participant(session: LineSession, *, participant_code: str | int) -> dict[str, object]:
     """Fetch the characteristics of one broker.
 
     Parameters
     ----------
     session : LineSession
         An open session.
-    broker_code : str or int
+    participant_code : str or int
         Broker (``brokerCode``).
 
     Returns
@@ -328,7 +330,7 @@ def fetch_participant(session: LineSession, *, broker_code: str | int) -> dict[s
        https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf
     """
     return _fetch_object(
-        session, str_path=f"/v1.0/exchangeLimits/participant/{_quote_code(broker_code)}"
+        session, str_path=f"/v1.0/exchangeLimits/participant/{_quote_code(participant_code)}"
     )
 
 

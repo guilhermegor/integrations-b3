@@ -12,11 +12,11 @@ from integrations_b3.line_b3 import trader, open_session
 with open_session(
     user,
     password=password,
-    broker_code=broker_code,
+    participant_code=participant_code,
     category_code=category_code,
     environment="certification",
 ) as session:
-    codes = trader.fetch_codes(session, filters={"participantCode": broker_code})
+    codes = trader.fetch_codes(session, filters={"participantCode": participant_code})
     trader.set_mode(session, trader_id="7", is_protected=False, is_blocked=True)
 ```
 
