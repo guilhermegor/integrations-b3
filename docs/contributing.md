@@ -169,7 +169,8 @@ O logo fica em `docs/assets/logo.png`, ligado como logo/favicon do cabeçalho (`
 cópia idêntica, `assets/logo_lorem_ipsum.png`. Para trocar a imagem:
 
 1. Substitua os dois arquivos pela mesma imagem e mantenha os nomes: as páginas das versões já
-   publicadas no PyPI apontam para o do README. Atualize o crédito da foto nos dois rodapés.
+   publicadas no PyPI apontam para o do README. Atualize o crédito da foto no `<sub>` do
+   `README.md` e no `copyright` do `mkdocs.yml`.
 2. Ajuste tamanho, posição e borda diretamente na tag `<img>` — `width="200"` (escala),
    `align="right"` (posição) e `style="border-radius: 15px;"` (arredondamento) — em
    `docs/index.md`.

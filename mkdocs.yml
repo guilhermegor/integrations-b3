@@ -1,7 +1,7 @@
 site_name: integrations-b3
 site_description: "Clientes Python para os sistemas da B3: LINE 5.0, simulador de margem CORE e iMercado (Risco de Capital do Fundo e IMBARQ014)"
 repo_url: https://github.com/guilhermegor/integrations-b3
-copyright: 'Pacote comunitário, sem vínculo com a B3. Foto do logo: <a href="https://www.pexels.com/pt-br/foto/analise-do-mercado-de-acoes-com-base-em-telas-de-tablets-e-laptops-35501997/">Jakub Zerdzicki, no Pexels</a>.Generated from the lib-minimal template via <a href="https://github.com/guilhermegor/blueprintx">BlueprintX</a>.'
+copyright: 'Pacote comunitário, sem vínculo com a B3. Foto do logo: <a href="https://www.pexels.com/pt-br/foto/analise-do-mercado-de-acoes-com-base-em-telas-de-tablets-e-laptops-35501997/">Jakub Zerdzicki, no Pexels</a>. Gerado a partir do template lib-minimal via <a href="https://github.com/guilhermegor/blueprintx">BlueprintX</a>.'
 nav:
   - Início: index.md
   - Guia:
