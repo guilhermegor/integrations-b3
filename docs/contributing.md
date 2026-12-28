@@ -164,12 +164,12 @@ prioridade explícita contra confusão de dependências (`priority = "explicit"`
 
 ## Aplicando a identidade visual ao site de documentação
 
-O scaffold traz uma imagem de marca **provisória** em `docs/assets/logo.png`, ligada como
-logo/favicon do cabeçalho (`theme.logo` / `theme.favicon` no `mkdocs.yml`) e como imagem de
-destaque em `docs/index.md`. Para aplicar a sua marca:
+O logo fica em `docs/assets/logo.png`, ligado como logo/favicon do cabeçalho (`theme.logo` /
+`theme.favicon` no `mkdocs.yml`) e como imagem de destaque em `docs/index.md`. O README usa uma
+cópia idêntica, `assets/logo_lorem_ipsum.png`. Para trocar a imagem:
 
-1. Troque `docs/assets/logo.png` pelo seu próprio arquivo (mantenha o nome do arquivo ou atualize
-   os dois caminhos no `mkdocs.yml` e a tag `<img>` em `docs/index.md`).
+1. Substitua os dois arquivos pela mesma imagem e mantenha os nomes: as páginas das versões já
+   publicadas no PyPI apontam para o do README. Atualize o crédito da foto nos dois rodapés.
 2. Ajuste tamanho, posição e borda diretamente na tag `<img>` — `width="200"` (escala),
    `align="right"` (posição) e `style="border-radius: 15px;"` (arredondamento) — em
    `docs/index.md`.
