@@ -112,8 +112,8 @@ do GitHub:
 
 - A versão é a **tag do git** (via `poetry-dynamic-versioning`); o `pyproject.toml` guarda um
   valor provisório `0.0.0`. Não o edite à mão. Dispare um release pela aba Actions
-  (`Release to PyPI` / `Release to Test PyPI`, `workflow_dispatch` com a versão) ou enviando uma
-  tag `vX.Y.Z`.
+  (`Release to PyPI` / `Release to Test PyPI`, `workflow_dispatch` com a versão). Enviar uma tag
+  `vX.Y.Z` só roda os testes, não publica.
 - A versão publicada é derivada da última tag do git no formato `vX.Y.Z`. Em uma tag exata o
   build é limpo (`0.2.0`); builds fora de uma tag recebem uma versão de desenvolvimento PEP 440.
   Os workflows de release passam `POETRY_DYNAMIC_VERSIONING_BYPASS` para construir uma versão
@@ -202,7 +202,7 @@ duplicata:
 | `code_scanning` | CodeQL, segurança `high_or_higher`, alertas `errors` | Os alertas ficam em `errors`: `errors_and_warnings`/`all` passam a bloquear merges por consultas estilísticas, duplicando ruff/mypy com ruído. |
 | `copilot_code_review` | `review_on_push: true` | É um **tipo de regra próprio** — não um parâmetro de `pull_request` (isso retorna HTTP 422 e faz o recurso parecer exclusivo da interface). |
 | `non_fast_forward`, `deletion` | ligadas | Sem force-push e sem exclusão de branch na branch padrão. |
-| `required_status_checks` | **vazio por padrão** | ⚠️ Deliberado. Uma verificação obrigatória cujo nome nunca é reportado bloqueia **todo** PR para sempre. Preencha `REQUIRED_CHECKS` em `bin/enable_repo_rules.sh` a partir de um PR real — `gh api repos/:owner/:repo/commits/<sha>/check-runs --jq ".check_runs[].name"` — e rode de novo. |
+| `required_status_checks` | os nomes em `bin/required-checks.txt` | Uma verificação obrigatória cujo nome nunca é reportado bloqueia **todo** PR para sempre, então a lista só traz jobs que rodam em todo PR. A suíte de testes (`Run Tests`) não está nela. |
 
 **Deliberadamente não habilitados:** *Require code quality results* (severidade subjetiva de IA no
 caminho do merge — ruff, mypy e os gates `bin/check_*.py` já garantem a qualidade de forma
@@ -252,11 +252,11 @@ risco.)
 | Classe de risco | Caminhos | Auto-merge? |
 |-----------------|----------|-------------|
 | `src` | `src/` | ❌ define o que significa "passar" |
-| `tests` | `tests/` | ❌ define o que significa "passar" |
+| `tests` | `tests/`, `poe_tasks.toml`, `poe_tasks.*.toml` | ❌ define o que significa "passar" |
 | `other` | qualquer caminho não reconhecido | ❌ desconhecido = inseguro (negar por padrão) |
-| `ci` | `.github/`, `bin/`, `Makefile`, `tasks.sh`, `.pre-commit-config.yaml` | ✅ |
-| `deps` | `pyproject.toml`, `poetry.lock`, `requirements.txt` | ✅ (a suíte de testes é o gate) |
-| `docs` | `docs/`, `mkdocs.yml`, `README.md`, `CHANGELOG.md`, … | ✅ |
+| `ci` | `.github/`, `bin/`, `.pre-commit-config.yaml` | ✅ |
+| `deps` | `pyproject.toml`, `poetry.lock`, `requirements.txt` | ✅ |
+| `docs` | `docs/`, `.specs/backlog/`, `mkdocs.yml`, `README.md`, `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md` | ✅ |
 
 **O consentimento é opt-OUT.** As classes seguras entram por auto-merge **sem nenhum label**;
 adicione `do-not-merge` para forçar um merge humano. O auto-merge nativo **não contorna nada** — o

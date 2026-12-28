@@ -1,7 +1,6 @@
 # **FAQ**
 
-Respostas para perguntas comuns sobre o uso e o desenvolvimento desta biblioteca. Acrescente
-entradas específicas do projeto conforme elas surgirem nas issues.
+Respostas para perguntas comuns sobre o uso e o desenvolvimento desta biblioteca.
 
 > **Veja também:** [Uso](usage.md) · [Exemplos](examples.md) · [Contribuindo](contributing.md).
 
@@ -36,7 +35,8 @@ chegando de forma transitiva por outro pacote.
 
 ## Quais versões do Python são suportadas?
 
-Veja a restrição `python = "..."` no `pyproject.toml`; o CI roda a matriz de testes contra cada uma.
+Python 3.11 ou mais novo (`python = ">=3.11,<4.0"` no `pyproject.toml`). O CI testa 3.11, 3.12,
+3.13 e 3.14.
 
 ## Como a versão é definida?
 

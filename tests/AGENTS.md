@@ -8,11 +8,10 @@ the first try.
 
 ```
 tests/
-  unit/          # fast, isolated tests — mock at I/O boundaries (DB, network, filesystem)
-    conftest.py  # shared fixtures (e.g. df_sample)
+  unit/          # fast, isolated tests — mock at I/O boundaries (network, filesystem, browser)
+    conftest.py  # shared fixtures (e.g. line_session)
     test_*.py    # one module per unit under test
-  integration/   # tests that touch a real DB/API/filesystem
-  performance/   # benchmarks, load, memory
+  integration/   # tests that run real scripts or a real browser against a local page
   fixtures/      # pinned oracles — real artifacts, never hand-authored (see below)
 ```
 
@@ -20,53 +19,16 @@ Run them with `poe unit_tests` or `pytest tests/unit/`.
 
 ## Imports
 
-`pytest.ini` sets `pythonpath = . src` — **both** the project root and `src/` are on the
-path. For most tests, import the code under test through the `src` package:
+Import the code under test from the package, package-qualified:
 
 ```python
-from src.view.report_renderer import RenderToExcel
-from src.model.example_entity import ExampleEntity
+from integrations_b3.imercado import read_rcf
+from integrations_b3.line_b3 import account
 ```
 
-### The dual-import-root trap (TypeChecker-guarded classes)
-
-Because both roots are on the path, a module is importable **two** ways — `src.utils.x`
-(via the root) and `utils.x` (via `src/`) — and Python treats them as **distinct module
-and class objects**. This bites when a `TypeChecker`-guarded class is constructed in a test
-and handed *another* src-class instance: if the two are imported via different roots,
-`isinstance` fails with the baffling `X must be of type Foo, got Foo` (same name, different
-object).
-
-Rule: when a test wires together two src classes and at least one is `TypeChecker`-guarded,
-import **both** via the **bare runtime root** — the way the app actually runs:
-
-```python
-from utils.paths import resolve_path  # NOT src.utils.paths
-from view.report_renderer import RenderToExcel  # NOT src.view.report_renderer
-```
-
-The plain `from src.X import …` convention is fine for classes whose constructor takes only
-stdlib types / paths (no cross-src instances to `isinstance`-check).
-
-**Measured (blueprintx#290): the `.` on `pythonpath` is removable, and the fix is purely
-mechanical.** Dropping `pythonpath = . src` to `pythonpath = src` and stripping the `src.`
-prefix from every import in this directory (29 lines across 27 files, including **both**
-branches of the `test_typing.py` layout shim — the flush-left sed that fixed the rest misses
-its indented `try`/`except` lines) took a scaffolded `ddd-service-native-db` project from 23
-collection errors back to a fully green suite — no cross-import defect to untangle, just the
-prefix. `mypy.ini` and `.coveragerc` are unaffected: mypy runs from `src/` via a separate
-`../mypy.ini` invocation that never reads `pytest.ini`, and coverage attributes lines by file
-path, not import alias (confirmed: `TOTAL` read `0/0 100%` before and after — though that
-figure can't detect a regression either way, since a fresh scaffold's only non-omitted files
-are two empty `__init__.py`s). **Not shipped**: `mvc-service-{native,orm}-db`'s own
-`tests/unit/{test_pipeline.py,test_report_renderer.py}` need the identical one-line strip (4
-lines, 2 tiers) and were frozen by an unrelated collision at measurement time — land those
-together with the `pytest.ini` edit in one pass; a partial rewrite breaks two of five tiers.
-Separately: `ddd-service-{native,orm}-db`'s `src/{main.py,app/bootstrap.py}` import `from
-src.config.startup import …` as real (non-test) application code, resolved by `bin/run.sh`'s
-own `PYTHONPATH=".:src"` — unrelated to this file, but it means the app is not uniformly
-`src.`-free at runtime the way the prose above assumes; worth aligning with the bare `from
-app.bootstrap import …` line beside it in a later pass.
+Never import it through `src.`: `pytest.ini` puts both `.` and `src/` on the path, so
+`src.integrations_b3` would be a second, distinct copy of the same classes, and the runtime type
+checker would refuse one where the other is expected.
 
 Order imports as `ruff.toml` enforces (`force-sort-within-sections = true`) — within each
 group, `import X` and `from X import Y` are sorted together by module name, stdlib then
@@ -75,11 +37,9 @@ third-party then first-party, two blank lines after the import block:
 ```python
 from pathlib import Path
 
-import pandas as pd
 import pytest
-from pytest_mock import MockerFixture
 
-from src.view.report_renderer import RenderToExcel
+from integrations_b3.imercado import read_rcf
 ```
 
 ### Loading a `bin/` script as a module
@@ -380,9 +340,7 @@ floor remained.
 
 ## Examples in this folder
 
-- `unit/test_report_renderer.py` — the canonical sample: real-file tests via `tmp_path`,
-  a round-trip assertion, and one boundary-mocked test via `mocker`.
-- `unit/conftest.py` — the `df_sample` fixture shared across the unit suite.
+- `unit/conftest.py` — the `line_session` fixture shared across the unit suite.
 - `unit/test_family_convention_example.py` — the **introspective-convention** pattern: a rule
   every member of a family must follow gets a test that *discovers* the family from `__all__`
   and asserts the convention on each member, instead of a doc paragraph and a hand-listed set.

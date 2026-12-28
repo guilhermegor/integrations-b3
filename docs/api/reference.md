@@ -27,9 +27,10 @@ subpacote de cada assunto, como `integrations_b3.line_b3.account`.
 | `IntegrationsB3Error` | base dos erros | [Erros](errors.md) |
 | `RequestError` | chamada recusada ou sem resposta | [Erros](errors.md) |
 | `AuthenticationError` | credencial recusada | [Erros](errors.md) |
-| `SimulationError` | carteira que o simulador não calculou | [Erros](errors.md) |
+| `SimulationError` | carteira que um simulador não calculou | [Erros](errors.md) |
 | `LayoutError` | arquivo fora do layout | [Erros](errors.md) |
 | `PortalError` | etapa do portal que não se completou | [Erros](errors.md) |
+| `__version__` | versão instalada do pacote | [Visão geral](index.md) |
 
 As funções do portal precisam do extra `imercado`, então ficam só em
 [`integrations_b3.imercado.portal`](imercado.md): `open_session`, `download_rcf` e `PortalSession`.

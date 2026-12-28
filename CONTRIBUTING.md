@@ -6,42 +6,9 @@ Obrigado por considerar contribuir com o nosso projeto! Reserve um momento para 
 
 ### Padrões de Nomes de Variáveis
 
-Usamos as seguintes convenções padronizadas de nomes de variáveis:
-
-| Variável        | Descrição |
-|-----------------|-----------|
-| `int_cddr`      | Inteiro: dias corridos do prazo de resgate (do aporte à entrega) |
-| `int_wddr`      | Inteiro: dias úteis do prazo de resgate (do aporte à entrega) |
-| `int_cddt`      | Inteiro: dias corridos do prazo total do investimento (do aporte ao vencimento) |
-| `int_wddt`      | Inteiro: dias úteis do prazo total do investimento (do aporte ao vencimento) |
-| `int_cddm`      | Inteiro: dias corridos por mês (convenção: 30) |
-| `int_wddm`      | Inteiro: dias úteis por mês (convenção: 22) |
-| `int_cddy`      | Inteiro: dias corridos por ano (convenção: 365) |
-| `int_wddy`      | Inteiro: dias úteis por ano (convenção: 252) |
-| `int_cd_bef`    | Inteiro: dias corridos antes (convenção: 1) |
-| `int_wd_bef`    | Inteiro: dias úteis antes (convenção: 1) |
-| `int_cd_aft`    | Inteiro: dias corridos depois (convenção: 1) |
-| `int_wd_aft`    | Inteiro: dias úteis depois (convenção: 1) |
-| `int_cd_cap`    | Inteiro: dias corridos de capitalização |
-| `int_wd_cap`    | Inteiro: dias úteis de capitalização |
-| `int_nper_cd`   | Inteiro: número de períodos (dias corridos) |
-| `int_nper_wd`   | Inteiro: número de períodos (dias úteis) |
-| `float_pv`      | Valor presente do principal do instrumento (negativo na compra, positivo na venda) |
-| `float_fv`      | Valor futuro do principal do instrumento (negativo na compra, positivo na venda) |
-| `float_notional`| Valor precificado do contrato em termos absolutos |
-| `float_position_value`| Valor contábil atual de mercado, para fins tributários |
-| `float_acquisition_basis`| Custo contábil de aquisição, para fins tributários |
-| `float_size`    | Tamanho do contrato do instrumento |
-| `float_xcg`     | Valor de câmbio para a precificação do instrumento |
-| `float_qty`     | Quantidade de instrumentos (positiva na compra, negativa na venda) |
-| `date_ref`        | Data de referência |
-| `date_xpt`        | Data de vencimento |
-| `date_rdm`        | Data de resgate |
-| `date_start`        | Data de início |
-| `date_end`        | Data de fim |
-| `date_current` | Data atual, para fins de iteração |
-| `int_n_smp`     | Número de amostras |
-| `int_max_retries` | Número máximo de tentativas |
+Variáveis e nomes privados levam um prefixo de tipo (`str_`, `int_`, `decimal_`, `dt_`, `path_`,
+`list_`, `dict_`...); a tabela completa está em [`.claude/CLAUDE.md`](.claude/CLAUDE.md). Nomes
+públicos não levam prefixo (`symbol`, `timeout`).
 
 ## Estratégia de Branches
 
@@ -122,13 +89,11 @@ cobertura) já ter rodado.
 
 3. **Framework de testes**:
    - Mantenha a estrutura padrão de arquivos:
-     - Implementação: `src/<nome_da_feature>.py`
-     - Testes: `tests/test_<nome_da_feature>.py`
-   - Rode a validação completa com: `poe unit_tests -k <palavra-chave>`
-        - Esse comando executa:
-            - **Ruff**: lint, formatação e sinalização de recursos obsoletos do Python
-            - **Codespell**: verificação ortográfica em comentários e docstrings
-            - **Testes automatizados**: todos os casos de teste que seguem os padrões do projeto
+     - Implementação: `src/integrations_b3/`
+     - Testes: `tests/unit/test_<nome>.py` e `tests/integration/test_<nome>.py`
+   - Rode os testes unitários com `poe unit_tests` (um recorte: `poe unit_tests -k <palavra-chave>`)
+     e os gates de lint, formatação e ortografia com `poe lint`
+   - Siga as regras de `tests/AGENTS.md`
    - Garanta 100% de cobertura de testes nos componentes críticos
    - Rode os testes localmente antes de enviar as mudanças
 
@@ -136,7 +101,6 @@ cobertura) já ter rodado.
    - Escreva os testes antes da implementação sempre que possível
    - Inclua operações normais, casos de borda, condições de erro, validação de tipos e verificação dos exemplos das docstrings
    - Mantenha fixtures para os cenários complexos
-   - Recomenda-se usar o UNIT_TEST_TEMPLATE.md para gerar testes unitários com IA, de modo a aplicar as boas práticas de desenvolvimento guiado por testes e seguir os padrões do projeto
 
 5. **Ordem dos testes e falhas ligadas a uma seed**:
    - O `pytest-randomly` embaralha a ordem dos testes a cada execução e imprime a seed usada,
@@ -184,7 +148,8 @@ cobertura) já ter rodado.
    - Mantenha os commits organizados de forma lógica
 
 5. **Aprovação do merge**:
-   - Exige pelo menos uma aprovação
+   - O ruleset não exige aprovação; exige as threads de revisão resolvidas e as verificações
+     obrigatórias verdes
    - Todos os testes devem passar
    - A cobertura de código não deve diminuir
    - A documentação deve estar atualizada

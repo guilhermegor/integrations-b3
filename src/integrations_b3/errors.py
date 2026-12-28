@@ -38,7 +38,7 @@ class AuthenticationError(RequestError):
 
 
 class SimulationError(IntegrationsB3Error):
-    """A portfolio the margin simulator did not calculate."""
+    """A portfolio the margin simulator or the RCF simulator did not calculate."""
 
 
 class PortalError(IntegrationsB3Error):
