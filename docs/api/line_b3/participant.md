@@ -12,12 +12,12 @@ from integrations_b3.line_b3 import participant, open_session
 with open_session(
     user,
     password=password,
-    broker_code=broker_code,
+    participant_code=participant_code,
     category_code=category_code,
     environment="certification",
 ) as session:
-    participants = participant.fetch_all(session, filters={"code": broker_code})
-    caps = participant.fetch_lmt_cap_b3(session, broker_code=broker_code)
+    participants = participant.fetch_all(session, filters={"code": participant_code})
+    caps = participant.fetch_lmt_cap_b3(session, participant_code=participant_code)
 ```
 
 ## Funções
@@ -38,4 +38,4 @@ Seção e página são as do [Guia API LINE 5.0](https://b3.com.br/data/files/B0
 
 | Função | Chamada | Seção | Página |
 |--------|---------|-------|--------|
-| `fetch_lmt_cap_b3(session, *, broker_code)` | `GET /v2.0/participant/{broker_code}/lmt/capB3` | 5.6 | 34 |
+| `fetch_lmt_cap_b3(session, *, participant_code)` | `GET /v2.0/participant/{participant_code}/lmt/capB3` | 5.6 | 34 |

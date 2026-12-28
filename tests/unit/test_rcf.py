@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from integrations_b3 import LayoutError, read_rcf
+from integrations_b3.errors import LayoutError
+from integrations_b3.imercado import read_rcf
 
 
 _STR_HEADER = (

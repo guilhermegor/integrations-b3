@@ -27,7 +27,7 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
     user: str,
     *,
     password: str,
-    broker_code: str,
+    participant_code: str,
     category_code: str,
     environment: str,
     timeout: float = 30.0,
@@ -44,7 +44,7 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
         Login.
     password : str
         Password.
-    broker_code : str
+    participant_code : str
         Trading participant code.
     category_code : str
         Category code of the participant.
@@ -74,7 +74,7 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
     """
     session = LineSession(
         base_url=f"https://{_host(environment)}/api",
-        broker_code=broker_code,
+        participant_code=participant_code,
         category_code=category_code,
         timeout=timeout,
     )

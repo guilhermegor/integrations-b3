@@ -23,7 +23,12 @@ from pathlib import Path
 
 from integrations_b3.imercado.portal import download_rcf, open_session
 
-with open_session(user, password=password, participant=participant, category=category) as session:
+with open_session(
+    user,
+    password=password,
+    participant_code=participant_code,
+    category_code=category_code,
+) as session:
     path = download_rcf(session, directory=Path("rcf"))
 ```
 

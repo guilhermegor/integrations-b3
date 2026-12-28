@@ -10,7 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from integrations_b3 import Imbarq014, LayoutError, read_imbarq014
+from integrations_b3.errors import LayoutError
+from integrations_b3.imercado import Imbarq014, read_imbarq014
 
 
 _PATH_EXAMPLE = Path(__file__).parents[1] / "fixtures" / "imbarq014_b3_example.txt"

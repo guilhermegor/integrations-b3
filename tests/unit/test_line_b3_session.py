@@ -19,7 +19,7 @@ _STR_USER = "planted-user"
 _STR_PASSWORD = "dummy&pass word"  # noqa: S105 -- invented
 _DICT_LOGIN = {
     "password": _STR_PASSWORD,
-    "broker_code": "0001",
+    "participant_code": "0001",
     "category_code": "01",
     "environment": "certification",
 }
@@ -117,7 +117,9 @@ def test_open_session_without_environment_raises() -> None:
     """No environment is assumed."""
     with (
         pytest.raises(TypeError, match="environment"),
-        open_session(_STR_USER, password=_STR_PASSWORD, broker_code="0001", category_code="01"),
+        open_session(
+            _STR_USER, password=_STR_PASSWORD, participant_code="0001", category_code="01"
+        ),
     ):
         pass
 

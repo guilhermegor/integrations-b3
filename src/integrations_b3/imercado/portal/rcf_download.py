@@ -54,8 +54,8 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
     user: str,
     *,
     password: str,
-    participant: str,
-    category: str,
+    participant_code: str,
+    category_code: str,
     headless: bool = False,
     login_timeout: float = 300.0,
     timeout: float = 60.0,
@@ -73,9 +73,9 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
         User of the portal.
     password : str
         Password of the portal.
-    participant : str
+    participant_code : str
         Participant code, as listed by the portal.
-    category : str
+    category_code : str
         Category code of the participant, as listed by the portal.
     headless : bool, optional
         Open Chrome without a window. Only for a user the portal does not ask for a second factor.
@@ -117,7 +117,9 @@ def open_session(  # noqa: PLR0913 -- one keyword per field of the login
             _submit_login(cls_page, str_user=user, str_password=password)
             _wait_login(cls_page, float_milliseconds=float_login)
             cls_portal = _open_imercado(cls_page)
-            _choose_participant(cls_portal, str_participant=participant, str_category=category)
+            _choose_participant(
+                cls_portal, str_participant=participant_code, str_category=category_code
+            )
             yield PortalSession(page=cls_portal)
         finally:
             _logout(cls_page)

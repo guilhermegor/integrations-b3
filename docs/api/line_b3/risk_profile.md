@@ -12,11 +12,11 @@ from integrations_b3.line_b3 import risk_profile, open_session
 with open_session(
     user,
     password=password,
-    broker_code=broker_code,
+    participant_code=participant_code,
     category_code=category_code,
     environment="certification",
 ) as session:
-    profiles = risk_profile.fetch_all(session, filters={"participantCode": broker_code})
+    profiles = risk_profile.fetch_all(session, filters={"participantCode": participant_code})
     entities = risk_profile.fetch_enty(session, profile_id="8200")
 ```
 

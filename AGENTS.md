@@ -40,7 +40,7 @@ publishes for everyone belong to `opendata-b3`. The design is
 
 ```
 src/integrations_b3/
-    margin_simulator.py    # the public CORE simulator
+    margin_simulator/      # the public CORE simulator
     rcf_simulator/         # the RCF simulator API: mutual TLS, OAuth, charged per simulation
     imercado/              # readers of files on disk (imbarq014, rcf) and portal, the RCF download
     line_b3/               # LINE 5.0: session, _transport, _bodies and one subpackage per

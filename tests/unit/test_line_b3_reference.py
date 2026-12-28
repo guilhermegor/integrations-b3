@@ -86,7 +86,7 @@ _RE_ANY = re.compile(r".*")
         (fetch_participants, {}, "GET", "/v1.0/exchangeLimits/participant", None, None, "[]"),
         (
             fetch_spxi,
-            {"broker_code": "a/b 1"},
+            {"participant_code": "a/b 1"},
             "GET",
             "/v1.0/exchangeLimits/spxi/a%2Fb%201",
             None,
@@ -95,7 +95,7 @@ _RE_ANY = re.compile(r".*")
         ),
         (
             fetch_participant,
-            {"broker_code": "a/b 1"},
+            {"participant_code": "a/b 1"},
             "GET",
             "/v1.0/exchangeLimits/participant/a%2Fb%201",
             None,
@@ -175,8 +175,8 @@ def test_reference_function_sends_the_request_of_its_endpoint(  # noqa: PLR0913
         (fetch_terms, {"symbol": "XXXX"}, "{}"),
         (fetch_irmkt, {}, "{}"),
         (fetch_participants, {}, "{}"),
-        (fetch_spxi, {"broker_code": "a/b 1"}, "{}"),
-        (fetch_participant, {"broker_code": "a/b 1"}, "[]"),
+        (fetch_spxi, {"participant_code": "a/b 1"}, "{}"),
+        (fetch_participant, {"participant_code": "a/b 1"}, "[]"),
         (fetch_find_instruments, {"body": {"name": "x"}}, "{}"),
         (fetch_metric_types, {}, "{}"),
         (fetch_profile_types, {}, "{}"),
@@ -217,8 +217,8 @@ def test_reference_query_answered_in_another_shape_raises(
 @pytest.mark.parametrize(
     "fn_call",
     [
-        lambda session, str_code: fetch_spxi(session, broker_code=str_code, **{}),
-        lambda session, str_code: fetch_participant(session, broker_code=str_code, **{}),
+        lambda session, str_code: fetch_spxi(session, participant_code=str_code, **{}),
+        lambda session, str_code: fetch_participant(session, participant_code=str_code, **{}),
         lambda session, str_code: fetch_symbol(session, symbol=str_code, **{}),
     ],
 )
