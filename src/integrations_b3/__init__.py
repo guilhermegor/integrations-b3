@@ -1,8 +1,9 @@
 """Clients for the B3 systems a participant uses, and for the public margin simulator.
 
-Every public name is also importable from here, except those of the two subpackages that open a
-session: ``integrations_b3.line_b3`` and ``integrations_b3.imercado.portal`` each have their
-own ``open_session``, so they are imported from their own path.
+Every public name is also importable from here, except those of the three subpackages that open a
+session: ``integrations_b3.line_b3``, ``integrations_b3.rcf_simulator`` and
+``integrations_b3.imercado.portal`` each have their own ``open_session``, so they are imported
+from their own path.
 """
 
 from importlib.metadata import PackageNotFoundError, version

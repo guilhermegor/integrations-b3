@@ -25,6 +25,8 @@ Clientes Python para os sistemas da B3: LINE 5.0, simulador de margem CORE e iMe
 
 - **Simulador de margem CORE:** margem de uma carteira hipotética, sem login.
 - **iMercado:** download do Risco de Capital do Fundo no portal e leitura dele e do IMBARQ014.
+- **Simulador de RCF:** simulação do Risco de Capital de Fundo pela API da B3, cobrada por simulação;
+  escrito pelo manual e nunca conferido com a B3.
 - **LINE 5.0:** consulta e ajuste de limites de risco pré-negociação, com login; ainda não verificado
   no ambiente de certificação da B3.
 - Valores em `Decimal`; nenhuma chamada recusada vira dado vazio.
@@ -166,7 +168,8 @@ comunidade conhece; o `bin/poe_exec.sh` cobre os casos em que ele não basta:
 ## API pública
 
 Importe do módulo de cada sistema: `integrations_b3.margin_simulator`,
-`integrations_b3.imercado`, `integrations_b3.line_b3` e `integrations_b3.errors`.
+`integrations_b3.rcf_simulator`, `integrations_b3.imercado`, `integrations_b3.line_b3` e
+`integrations_b3.errors`.
 Tudo o que está em `_internal/` é privado. Veja a
 [referência da API](https://guilhermegor.github.io/integrations-b3/latest/api/).
 
