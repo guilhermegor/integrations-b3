@@ -14,8 +14,8 @@ from integrations_b3.line_b3 import document, open_session
 with open_session(
     user,
     password=password,
-    broker_code="0001",
-    category_code="01",
+    broker_code=broker_code,
+    category_code=category_code,
     environment="certification",
 ) as session:
     document.register_lmt(session, document_id="45", limits={"sdp": Decimal("1000.00")})

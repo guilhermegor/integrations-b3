@@ -12,12 +12,12 @@ from integrations_b3.line_b3 import participant, open_session
 with open_session(
     user,
     password=password,
-    broker_code="0001",
-    category_code="01",
+    broker_code=broker_code,
+    category_code=category_code,
     environment="certification",
 ) as session:
-    participants = participant.fetch_all(session, filters={"code": "0001"})
-    caps = participant.fetch_lmt_cap_b3(session, broker_code="0001")
+    participants = participant.fetch_all(session, filters={"code": broker_code})
+    caps = participant.fetch_lmt_cap_b3(session, broker_code=broker_code)
 ```
 
 ## Funções

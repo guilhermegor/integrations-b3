@@ -42,11 +42,11 @@ from integrations_b3.line_b3 import account, open_session
 with open_session(
     user,
     password=password,
-    broker_code="0001",
-    category_code="01",
+    broker_code=broker_code,
+    category_code=category_code,
     environment="certification",
 ) as session:
-    accounts = account.fetch_all(session, filters={"participantCode": "0001"})
+    accounts = account.fetch_all(session, filters={"participantCode": broker_code})
 ```
 
 `open_session(user, *, password, broker_code, category_code, environment, timeout=30.0)`
