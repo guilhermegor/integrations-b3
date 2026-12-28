@@ -23,7 +23,7 @@ def fetch_lmt_cap_b3(
     session : LineSession
         An open session.
     participant_code : str or int
-        Broker (``brokerCode``).
+        Participant code (``brokerCode``).
 
     Returns
     -------

@@ -273,7 +273,7 @@ def fetch_spxi(session: LineSession, *, participant_code: str | int) -> list[obj
     session : LineSession
         An open session.
     participant_code : str or int
-        Broker (``brokerCode``).
+        Participant code (``brokerCode``).
 
     Returns
     -------
@@ -308,7 +308,7 @@ def fetch_participant(session: LineSession, *, participant_code: str | int) -> d
     session : LineSession
         An open session.
     participant_code : str or int
-        Broker (``brokerCode``).
+        Participant code (``brokerCode``).
 
     Returns
     -------
