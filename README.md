@@ -208,5 +208,5 @@ Este projeto é licenciado sob MIT; veja [LICENSE](LICENSE).
 
 ---
 
-<sub>Pacote comunitário, sem vínculo com a B3. Gerado a partir do template lib-minimal via [BlueprintX](https://github.com/guilhermegor/blueprintx).</sub>
+<sub>Gerado a partir do template lib-minimal via [BlueprintX](https://github.com/guilhermegor/blueprintx). Pacote comunitário, sem vínculo com a B3. Foto do logo: [Jakub Zerdzicki, no Pexels](https://www.pexels.com/pt-br/foto/analise-do-mercado-de-acoes-com-base-em-telas-de-tablets-e-laptops-35501997/).</sub>
 <!-- disclaimers and credits go inside the sub tag above, never in the body: e.g. "Unofficial, community library. Not affiliated with or endorsed by ORG_NAME." and "Logo photo by AUTHOR on Pexels." -->
