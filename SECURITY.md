@@ -47,13 +47,14 @@ contractual. Please allow a reasonable window before any public disclosure.
 
 ## Supported versions
 
-Unless stated otherwise below, security fixes land on the **latest released version** only.
-Consumers pinned to an older line should upgrade to pick up a fix.
+Security fixes land on the **latest 1.x release** only.
+Consumers pinned to an older version should upgrade to pick up a fix.
 
-| Version | Supported |
-|---------|-----------|
-| latest  | ✅        |
-| older   | ❌        |
+| Version    | Supported |
+|------------|-----------|
+| 1.x latest | ✅        |
+| 1.x older  | ❌        |
+| 0.x        | ❌        |
 
 ## Scope
 

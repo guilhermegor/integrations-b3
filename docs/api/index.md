@@ -2,6 +2,10 @@
 
 A interface pública, agrupada pela divisão de nível superior do próprio código.
 
+A garantia de estabilidade da 1.x, e o que fica fora dela, está em
+[API pública](https://github.com/guilhermegor/integrations-b3#api-pública), no README. O simulador de
+RCF e as escritas do LINE 5.0 são **provisórios**: nunca foram conferidos com a B3.
+
 > **Veja também:** [Uso](../usage.md)
 
 ## Páginas
