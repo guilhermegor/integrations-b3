@@ -19,15 +19,16 @@ from integrations_b3.line_b3._transport import LineSession, _fetch_object, _quot
 
 
 @type_checker
-def fetch_lmt(session: LineSession, *, account_code: str | int) -> dict[str, object]:
+def fetch_lmt(session: LineSession, *, account_id: str | int) -> dict[str, object]:
     """Fetch the global limits of an account.
 
     Parameters
     ----------
     session : LineSession
         An open session.
-    account_code : str or int
-        Account (``acctId``).
+    account_id : str or int
+        Internal id of the account in LINE (``accId``), not the account code;
+        the answer of :func:`integrations_b3.line_b3.account.fetch_all` gives it.
 
     Returns
     -------
@@ -50,19 +51,20 @@ def fetch_lmt(session: LineSession, *, account_code: str | int) -> dict[str, obj
     .. [2] B3. *LiNe - Manual Conceitual*, 24/07/2026, section 5, p. 23.
        https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf
     """
-    return _fetch_object(session, str_path=f"/v1.0/account/{_quote_code(account_code)}/lmt")
+    return _fetch_object(session, str_path=f"/v1.0/account/{_quote_code(account_id)}/lmt")
 
 
 @type_checker
-def register_lmt(session: LineSession, *, account_code: str | int, limits: Lmt) -> object:
+def register_lmt(session: LineSession, *, account_id: str | int, limits: Lmt) -> object:
     """Register global limits of an account.
 
     Parameters
     ----------
     session : LineSession
         An open session.
-    account_code : str or int
-        Account (``acctId``).
+    account_id : str or int
+        Internal id of the account in LINE (``accId``), not the account code;
+        the answer of :func:`integrations_b3.line_b3.account.fetch_all` gives it.
     limits : Lmt
         Only the fields to send, by B3's names.
 
@@ -97,21 +99,22 @@ def register_lmt(session: LineSession, *, account_code: str | int, limits: Lmt) 
     return _send(
         session,
         str_method="POST",
-        str_path=f"/v1.0/account/{_quote_code(account_code)}/lmt",
+        str_path=f"/v1.0/account/{_quote_code(account_id)}/lmt",
         body=_checked_body(limits, cls_body=Lmt),
     )
 
 
 @type_checker
-def delete_lmt(session: LineSession, *, account_code: str | int) -> object:
+def delete_lmt(session: LineSession, *, account_id: str | int) -> object:
     """Delete the limit data of an account.
 
     Parameters
     ----------
     session : LineSession
         An open session.
-    account_code : str or int
-        Account (``acctId``).
+    account_id : str or int
+        Internal id of the account in LINE (``accId``), not the account code;
+        the answer of :func:`integrations_b3.line_b3.account.fetch_all` gives it.
 
     Returns
     -------
@@ -139,5 +142,5 @@ def delete_lmt(session: LineSession, *, account_code: str | int) -> object:
        https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf
     """
     return _send(
-        session, str_method="DELETE", str_path=f"/v1.0/account/{_quote_code(account_code)}/lmt"
+        session, str_method="DELETE", str_path=f"/v1.0/account/{_quote_code(account_id)}/lmt"
     )

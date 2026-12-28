@@ -42,7 +42,8 @@ def fetch_system_events(session: LineSession, *, body: Mapping[str, object]) -> 
     Notes
     -----
     The ``stpstone`` client sends ``participantCode``, ``categoryType``, ``entityType``,
-    ``startDate``, ``endDate``, ``startTime`` and ``endTime``.
+    ``startDate``, ``endDate``, ``startTime`` and ``endTime``. Its codes are numbers, its dates are
+    ``dd/mm/yyyy`` and its times are ``hh:mm``.
 
     References
     ----------

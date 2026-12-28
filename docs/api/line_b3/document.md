@@ -22,7 +22,13 @@ with open_session(
     document.set_mode(session, document_id="45", is_protected=True, is_blocked=False)
 ```
 
+`document_id` é o **id interno** do comitente no LINE, e não o CPF ou CNPJ. Consulte `fetch_all` com
+`participantCode`, `pnpCode` e `documentCode`: a resposta traz o id.
+
 ## Funções
+
+O guia v5 **não lista** `fetch` nem o corpo de `set_profile`: os dois vêm do cliente antigo
+(`stpstone`), usado com acesso à B3. O endereço de `fetch` repete mesmo o trecho `v2.0/document`.
 
 Seção e página são as do [Guia API LINE 5.0](https://b3.com.br/data/files/B0/92/49/87/0A420A105BF9020AAC094EA8/GUIA%20API%20LINE%20v5.pdf), versão 5, julho de 2026.
 Os corpos tipados (`BrpxLmt`, `Lmt`, `MktaLmt`, `SpxiLmt`, `StdLmt`, `TmoxLmt`) são importados de `integrations_b3.line_b3.document`.
@@ -33,6 +39,8 @@ Os corpos tipados (`BrpxLmt`, `Lmt`, `MktaLmt`, `SpxiLmt`, `StdLmt`, `TmoxLmt`) 
 |--------|---------|-------|--------|
 | `fetch_all(session, *, filters=None)` | `GET /v1.0/document` | 5.2 | 13 |
 | `set_mode(session, *, document_id, is_protected, is_blocked)` | `POST /v1.0/document/{document_id}` | 5.2 | 13 |
+| `set_profile(session, *, document_id, profile_id, rmkt_evaluation)` | `POST /v1.0/document/{document_id}` | 5.2 (endereço) | 13 |
+| `fetch(session, *, document_id)` | `GET /v2.0/document/v2.0/document/{document_id}` | não lista | — |
 | `fetch_all_v2(session, *, filters=None)` | `GET /v2.0/document` | 5.2 | 14 |
 | `fetch_download(session, *, filters=None)` | `GET /v2.0/document/download` | 5.2 | 15 |
 | `fetch_executors(session, *, document_id)` | `GET /v2.0/document/{document_id}/executors` | 5.2 | 15 |

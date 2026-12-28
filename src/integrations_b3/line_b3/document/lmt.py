@@ -33,7 +33,8 @@ def fetch_lmt(session: LineSession, *, document_id: str | int) -> dict[str, obje
     session : LineSession
         An open session.
     document_id : str or int
-        Customer document (``docId``).
+        Internal id of the customer in LINE (``docId``), not the CPF or CNPJ;
+        the answer of :func:`integrations_b3.line_b3.document.fetch_all` gives it.
 
     Returns
     -------
@@ -68,7 +69,8 @@ def register_lmt(session: LineSession, *, document_id: str | int, limits: Lmt) -
     session : LineSession
         An open session.
     document_id : str or int
-        Customer document (``docId``).
+        Internal id of the customer in LINE (``docId``), not the CPF or CNPJ;
+        the answer of :func:`integrations_b3.line_b3.document.fetch_all` gives it.
     limits : Lmt
         Only the fields to send, by B3's names.
 
@@ -117,7 +119,8 @@ def delete_lmt(session: LineSession, *, document_id: str | int) -> object:
     session : LineSession
         An open session.
     document_id : str or int
-        Customer document (``docId``).
+        Internal id of the customer in LINE (``docId``), not the CPF or CNPJ;
+        the answer of :func:`integrations_b3.line_b3.document.fetch_all` gives it.
 
     Returns
     -------
@@ -158,7 +161,8 @@ def register_lmt_v2(session: LineSession, *, document_id: str | int, limits: Lmt
     session : LineSession
         An open session.
     document_id : str or int
-        Customer document (``docId``).
+        Internal id of the customer in LINE (``docId``), not the CPF or CNPJ;
+        the answer of :func:`integrations_b3.line_b3.document.fetch_all` gives it.
     limits : Lmt
         Only the fields to send, by B3's names.
 
@@ -207,7 +211,8 @@ def delete_lmt_v2(session: LineSession, *, document_id: str | int) -> object:
     session : LineSession
         An open session.
     document_id : str or int
-        Customer document (``docId``).
+        Internal id of the customer in LINE (``docId``), not the CPF or CNPJ;
+        the answer of :func:`integrations_b3.line_b3.document.fetch_all` gives it.
 
     Returns
     -------
@@ -250,7 +255,8 @@ def fetch_lmt_cap_b3(
     session : LineSession
         An open session.
     document_id : str or int
-        Customer document (``docId``).
+        Internal id of the customer in LINE (``docId``), not the CPF or CNPJ;
+        the answer of :func:`integrations_b3.line_b3.document.fetch_all` gives it.
 
     Returns
     -------
