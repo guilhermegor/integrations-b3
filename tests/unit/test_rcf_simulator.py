@@ -881,3 +881,84 @@ def test_open_session_without_an_answer_names_the_cause(*, tuple_files: tuple[Pa
     responses.post(_STR_TOKEN_URL, body=requests.exceptions.SSLError("secret text"))
     with pytest.raises(RequestError, match=r"oauth/token: SSLError$"), open_fake(tuple_files):
         pass
+
+
+@pytest.mark.parametrize("str_token", [" ", ".", ".."])
+def test_start_calculation_token_that_cannot_be_fetched_raises(
+    *, mock_b3: responses.RequestsMock, session: RcfSession, str_token: str
+) -> None:
+    """A receipt ``fetch_calculation`` refuses is not a success, and may have been charged.
+
+    Parameters
+    ----------
+    mock_b3 : responses.RequestsMock
+        The fake.
+    session : RcfSession
+        Open session.
+    str_token : str
+        Token B3 answers.
+    """
+    add_get("/reference-data", str_body=page_body(_DICT_REFERENCE))
+    cls_reference = fetch_reference_data(session)
+    mock_b3.post(
+        f"{_STR_API}/fcr-calculation",
+        json={"data": {"riskCalculationToken": str_token}},
+    )
+    str_message = (
+        "^/fcr-calculation: riskCalculationToken cannot be fetched; "
+        "not retried, because the simulation may have been charged$"
+    )
+    with pytest.raises(RequestError, match=str_message):
+        start_calculation(
+            session,
+            positions=[RiskPosition(security=Security("PETR4"))],
+            reference_data=cls_reference,
+            liquidity_resource=Decimal(0),
+        )
+
+
+@pytest.mark.parametrize("int_pages", [0, -1])
+def test_fetch_reference_data_without_a_positive_page_total_raises(
+    *, session: RcfSession, int_pages: int
+) -> None:
+    """Records with no page to hold them make the paging information worthless.
+
+    Parameters
+    ----------
+    session : RcfSession
+        Open session.
+    int_pages : int
+        ``meta.totalPages``.
+    """
+    add_get("/reference-data", str_body=page_body(_DICT_REFERENCE, int_pages=int_pages))
+    with pytest.raises(RequestError, match="totalPages"):
+        fetch_reference_data(session)
+
+
+def test_fetch_risk_accounts_empty_answer_with_no_page_is_valid(*, session: RcfSession) -> None:
+    """A credential with no account has nothing to page through.
+
+    Parameters
+    ----------
+    session : RcfSession
+        Open session.
+    """
+    str_body = page_body({"riskAccounts": []}, int_pages=0, int_records=0)
+    add_get("/risk-accounts", str_body=str_body)
+    assert fetch_risk_accounts(session) == ()
+
+
+def test_fetch_reference_data_reads_the_limit_as_the_table_names_it(
+    *, session: RcfSession
+) -> None:
+    """The name of p. 13, when the one of the example on p. 14 is not there.
+
+    Parameters
+    ----------
+    session : RcfSession
+        Open session.
+    """
+    dict_data = {**_DICT_REFERENCE, "liquidityResourceLimit": 5}
+    del dict_data["liquidityResourceLimitQuantity"]
+    add_get("/reference-data", str_body=page_body(dict_data))
+    assert fetch_reference_data(session).liquidity_resource_limit == Decimal(5)

@@ -268,12 +268,17 @@ def _fetch_pages(
     Raises
     ------
     RequestError
-        If a page is missing, empty before the last one, or disagrees with the first.
+        If a page is missing, empty before the last one, or disagrees with the first, or records
+        come with no page total.
     SimulationError
         If a page reports an error status.
     """
     cls_query = _Query(str_route, str_records, str_path or str_route, dict_params or {})
     cls_first = _fetch_page(session, cls_query=cls_query, int_page=1)
+    _require(
+        cls_first.int_pages > 0 or not cls_first.list_records,
+        str_message=f"{str_route}: records came with totalPages {cls_first.int_pages}",
+    )
     list_records = list(cls_first.list_records)
     list_last = cls_first.list_records
     for int_page in range(2, cls_first.int_pages + 1):

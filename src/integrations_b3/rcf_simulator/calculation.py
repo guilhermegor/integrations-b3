@@ -22,6 +22,7 @@ from integrations_b3.rcf_simulator._codec import (
     _object,
     _read,
     _read_all,
+    _require,
     _text,
 )
 from integrations_b3.rcf_simulator._transport import (
@@ -187,6 +188,23 @@ def _copied_ids(portfolio: RiskPortfolio | None) -> set[int | None]:
 
 
 @type_checker
+def _is_fetchable(str_token: str) -> bool:
+    """Say whether a calculation token can be put in the path of the ``GET``.
+
+    Parameters
+    ----------
+    str_token : str
+        The token.
+
+    Returns
+    -------
+    bool
+        ``False`` when it is blank or a dot segment, which would address another resource.
+    """
+    return str_token.strip() not in _SET_UNSAFE_CODES
+
+
+@type_checker
 def _require_input(is_ok: bool, *, str_message: str) -> None:
     """Refuse a caller's input before anything is sent.
 
@@ -225,7 +243,7 @@ def _post_calculation(session: RcfSession, *, dict_data: Mapping[str, object]) -
     Raises
     ------
     RequestError
-        If there is no answer, B3 refuses it or the answer has no token.
+        If there is no answer, B3 refuses it or the answer has no token that can be fetched.
     """
     str_route = "/fcr-calculation"
     _require_open(session)
@@ -237,11 +255,16 @@ def _post_calculation(session: RcfSession, *, dict_data: Mapping[str, object]) -
             str_path=str_route,
             json_body={"data": dict_data},
         )
-        return _text(
+        str_token = _text(
             _object(obj_answer, str_name="data", str_route=str_route),
             str_name="riskCalculationToken",
             str_route=str_route,
         )
+        _require(
+            _is_fetchable(str_token),
+            str_message=f"{str_route}: riskCalculationToken cannot be fetched",
+        )
+        return str_token
     except RequestError as err:
         raise type(err)(
             f"{err}; not retried, because the simulation may have been charged", status=err.status
@@ -278,8 +301,10 @@ def fetch_calculation(session: RcfSession, *, calculation_token: str) -> FcrResu
     RequestError
         If a page is refused, missing, inconsistent or in another format.
     """
-    if calculation_token.strip() in _SET_UNSAFE_CODES:
-        raise ValueError("the calculation token is blank or a dot segment")
+    _require_input(
+        _is_fetchable(calculation_token),
+        str_message="the calculation token is blank or a dot segment",
+    )
     str_route = "/fcr-calculation/{token}"
     dict_head, list_lines = _fetch_pages(
         session,
