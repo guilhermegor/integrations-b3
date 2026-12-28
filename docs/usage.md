@@ -57,7 +57,7 @@ from pathlib import Path
 
 from integrations_b3.imercado.portal import download_rcf, open_session
 
-with open_session(user, password=password, participant="0001", category="01") as session:
+with open_session(user, password=password, participant=participant, category=category) as session:
     path = download_rcf(session, directory=Path("rcf"))
 ```
 
@@ -74,8 +74,8 @@ from integrations_b3.line_b3 import account, open_session
 with open_session(
     user,
     password=password,
-    broker_code="0001",
-    category_code="01",
+    broker_code=broker_code,
+    category_code=category_code,
     environment="certification",
 ) as session:
     limits = account.fetch_lmt(session, account_code="123")

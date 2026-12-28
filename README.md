@@ -30,7 +30,7 @@ Clientes Python para os sistemas da B3: LINE 5.0, simulador de margem CORE e iMe
 - **LINE 5.0:** consulta e ajuste de limites de risco pré-negociação, com login; ainda não verificado
   no ambiente de certificação da B3.
 - Valores em `Decimal`; nenhuma chamada recusada vira dado vazio.
-- Respostas em tipos imutáveis no simulador e no iMercado; o LINE devolve o JSON como a B3 o envia.
+- Respostas em tipos imutáveis nos simuladores e no iMercado; o LINE devolve o JSON como a B3 o envia.
 
 <!-- slug: documentation -->
 ## Documentação
@@ -51,8 +51,6 @@ O Python 3.11+ é o único pré-requisito; o `bin/venv.sh` instala o [Poetry](ht
 pip install integrations-b3
 poetry add integrations-b3
 ```
-
-Estes comandos funcionam depois que a primeira versão for publicada no PyPI.
 
 #### Para desenvolver
 
@@ -101,7 +99,7 @@ from pathlib import Path
 
 from integrations_b3.imercado.portal import download_rcf, open_session
 
-with open_session(user, password=password, participant="0001", category="01") as session:
+with open_session(user, password=password, participant=participant, category=category) as session:
     path = download_rcf(session, directory=Path("rcf"))
 ```
 
