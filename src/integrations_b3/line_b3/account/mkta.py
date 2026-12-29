@@ -21,15 +21,16 @@ from integrations_b3.line_b3._transport import LineSession, _fetch_list, _quote_
 
 
 @type_checker
-def fetch_mkta(session: LineSession, *, account_code: str | int) -> list[object]:
+def fetch_mkta(session: LineSession, *, account_id: str | int) -> list[object]:
     """Fetch the authorized markets of an account.
 
     Parameters
     ----------
     session : LineSession
         An open session.
-    account_code : str or int
-        Account (``acctId``).
+    account_id : str or int
+        Internal id of the account in LINE (``accId``), not the account code;
+        the answer of :func:`integrations_b3.line_b3.account.fetch_all` gives it.
 
     Returns
     -------
@@ -52,12 +53,12 @@ def fetch_mkta(session: LineSession, *, account_code: str | int) -> list[object]
     .. [2] B3. *LiNe - Manual Conceitual*, 24/07/2026, section 4, p. 20.
        https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf
     """
-    return _fetch_list(session, str_path=f"/v1.0/account/{_quote_code(account_code)}/lmt/mkta")
+    return _fetch_list(session, str_path=f"/v1.0/account/{_quote_code(account_id)}/lmt/mkta")
 
 
 @type_checker
 def register_mkta(
-    session: LineSession, *, account_code: str | int, limits: Sequence[MktaLmt]
+    session: LineSession, *, account_id: str | int, limits: Sequence[MktaLmt]
 ) -> object:
     """Register the authorized markets of an account.
 
@@ -65,8 +66,9 @@ def register_mkta(
     ----------
     session : LineSession
         An open session.
-    account_code : str or int
-        Account (``acctId``).
+    account_id : str or int
+        Internal id of the account in LINE (``accId``), not the account code;
+        the answer of :func:`integrations_b3.line_b3.account.fetch_all` gives it.
     limits : Sequence[MktaLmt]
         At least one, each with every field.
 
@@ -99,6 +101,6 @@ def register_mkta(
     return _send(
         session,
         str_method="POST",
-        str_path=f"/v1.0/account/{_quote_code(account_code)}/lmt/mkta",
+        str_path=f"/v1.0/account/{_quote_code(account_id)}/lmt/mkta",
         body=_checked_bodies(limits, cls_body=MktaLmt),
     )

@@ -13,6 +13,7 @@ from integrations_b3.line_b3 import LineSession
 from integrations_b3.line_b3.document import (
     delete_lmt,
     delete_lmt_v2,
+    fetch,
     fetch_all,
     fetch_all_v2,
     fetch_brpx,
@@ -35,6 +36,7 @@ from integrations_b3.line_b3.document import (
     register_std,
     register_tmox,
     set_mode,
+    set_profile,
 )
 
 
@@ -54,6 +56,24 @@ _RE_ANY = re.compile(r".*")
     ),
     [
         (fetch_all, {"filters": {"k": "v w"}}, "GET", "/v1.0/document?k=v+w", None, None, "[]"),
+        (
+            fetch,
+            {"document_id": "a/b 1"},
+            "GET",
+            "/v2.0/document/v2.0/document/a%2Fb%201",
+            None,
+            None,
+            "{}",
+        ),
+        (
+            set_profile,
+            {"document_id": 45, "profile_id": 194, "rmkt_evaluation": 0},
+            "POST",
+            "/v1.0/document/45",
+            (b'{"id": "45", "profileFull": 194, "rmktEvaluation": 0}'),
+            "application/json",
+            "",
+        ),
         (
             set_mode,
             {"document_id": "a/b 1", "is_protected": True, "is_blocked": False},
@@ -389,6 +409,7 @@ def test_document_function_sends_the_request_of_its_endpoint(  # noqa: PLR0913
         (fetch_tmox_exch_doc, {"document_id": "a/b 1"}, "7"),
         (fetch_download, {"filters": {"k": "v w"}}, "7"),
         (fetch_executors, {"document_id": "a/b 1"}, "{}"),
+        (fetch, {"document_id": "a/b 1"}, "[]"),
     ],
 )
 @responses.activate
@@ -426,6 +447,10 @@ def test_document_query_answered_in_another_shape_raises(
             session, document_id=str_code, **{"is_protected": True, "is_blocked": False}
         ),
         lambda session, str_code: fetch_lmt(session, document_id=str_code, **{}),
+        lambda session, str_code: fetch(session, document_id=str_code, **{}),
+        lambda session, str_code: set_profile(
+            session, document_id=str_code, **{"profile_id": 194, "rmkt_evaluation": 0}
+        ),
         lambda session, str_code: register_lmt(
             session, document_id=str_code, **{"limits": {"sfd": Decimal("10.50"), "sdpCap": 0}}
         ),

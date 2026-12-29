@@ -21,15 +21,16 @@ from integrations_b3.line_b3._transport import LineSession, _fetch_list, _quote_
 
 
 @type_checker
-def fetch_brpx(session: LineSession, *, account_code: str | int) -> list[object]:
+def fetch_brpx(session: LineSession, *, account_id: str | int) -> list[object]:
     """Fetch the ``brpx`` limits of an account.
 
     Parameters
     ----------
     session : LineSession
         An open session.
-    account_code : str or int
-        Account (``acctId``).
+    account_id : str or int
+        Internal id of the account in LINE (``accId``), not the account code;
+        the answer of :func:`integrations_b3.line_b3.account.fetch_all` gives it.
 
     Returns
     -------
@@ -52,12 +53,12 @@ def fetch_brpx(session: LineSession, *, account_code: str | int) -> list[object]
     .. [2] B3. *LiNe - Manual Conceitual*, 24/07/2026, section 5.1.9, p. 121.
        https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf
     """
-    return _fetch_list(session, str_path=f"/v1.0/account/{_quote_code(account_code)}/lmt/brpx")
+    return _fetch_list(session, str_path=f"/v1.0/account/{_quote_code(account_id)}/lmt/brpx")
 
 
 @type_checker
 def register_brpx(
-    session: LineSession, *, account_code: str | int, limits: Sequence[BrpxLmt]
+    session: LineSession, *, account_id: str | int, limits: Sequence[BrpxLmt]
 ) -> object:
     """Register, change or remove the ``brpx`` limits of an account.
 
@@ -65,8 +66,9 @@ def register_brpx(
     ----------
     session : LineSession
         An open session.
-    account_code : str or int
-        Account (``acctId``).
+    account_id : str or int
+        Internal id of the account in LINE (``accId``), not the account code;
+        the answer of :func:`integrations_b3.line_b3.account.fetch_all` gives it.
     limits : Sequence[BrpxLmt]
         At least one, each with every field.
 
@@ -100,6 +102,6 @@ def register_brpx(
     return _send(
         session,
         str_method="POST",
-        str_path=f"/v1.0/account/{_quote_code(account_code)}/lmt/brpx",
+        str_path=f"/v1.0/account/{_quote_code(account_id)}/lmt/brpx",
         body=_checked_bodies(limits, cls_body=BrpxLmt),
     )

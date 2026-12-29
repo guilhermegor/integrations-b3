@@ -45,7 +45,7 @@ _RE_ANY = re.compile(r".*")
         (fetch_all, {"filters": {"k": "v w"}}, "GET", "/v1.0/account?k=v+w", None, None, "[]"),
         (
             set_mode,
-            {"account_code": "a/b 1", "is_protected": True, "is_blocked": False},
+            {"account_id": "a/b 1", "is_protected": True, "is_blocked": False},
             "POST",
             "/v1.0/account/a%2Fb%201",
             (b'{"isProtected": true, "isBlocked": false}'),
@@ -54,7 +54,7 @@ _RE_ANY = re.compile(r".*")
         ),
         (
             fetch_lmt,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             "GET",
             "/v1.0/account/a%2Fb%201/lmt",
             None,
@@ -63,7 +63,7 @@ _RE_ANY = re.compile(r".*")
         ),
         (
             register_lmt,
-            {"account_code": "a/b 1", "limits": {"sfd": Decimal("10.50"), "sdpCap": 0}},
+            {"account_id": "a/b 1", "limits": {"sfd": Decimal("10.50"), "sdpCap": 0}},
             "POST",
             "/v1.0/account/a%2Fb%201/lmt",
             (b'{"sfd": 10.50, "sdpCap": 0}'),
@@ -72,7 +72,7 @@ _RE_ANY = re.compile(r".*")
         ),
         (
             delete_lmt,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             "DELETE",
             "/v1.0/account/a%2Fb%201/lmt",
             None,
@@ -81,7 +81,7 @@ _RE_ANY = re.compile(r".*")
         ),
         (
             fetch_mkta,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             "GET",
             "/v1.0/account/a%2Fb%201/lmt/mkta",
             None,
@@ -91,7 +91,7 @@ _RE_ANY = re.compile(r".*")
         (
             register_mkta,
             {
-                "account_code": "a/b 1",
+                "account_id": "a/b 1",
                 "limits": [
                     {
                         "authorized": 3,
@@ -116,7 +116,7 @@ _RE_ANY = re.compile(r".*")
         ),
         (
             fetch_spxi,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             "GET",
             "/v1.0/account/a%2Fb%201/lmt/spxi",
             None,
@@ -126,7 +126,7 @@ _RE_ANY = re.compile(r".*")
         (
             register_spxi,
             {
-                "account_code": "a/b 1",
+                "account_id": "a/b 1",
                 "limits": [
                     {
                         "instrumentId": 2877,
@@ -148,7 +148,7 @@ _RE_ANY = re.compile(r".*")
         ),
         (
             fetch_tmox,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             "GET",
             "/v1.0/account/a%2Fb%201/lmt/tmox",
             None,
@@ -158,7 +158,7 @@ _RE_ANY = re.compile(r".*")
         (
             register_tmox,
             {
-                "account_code": "a/b 1",
+                "account_id": "a/b 1",
                 "limits": [
                     {
                         "instrumentId": 2877,
@@ -180,7 +180,7 @@ _RE_ANY = re.compile(r".*")
         ),
         (
             fetch_brpx,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             "GET",
             "/v1.0/account/a%2Fb%201/lmt/brpx",
             None,
@@ -190,7 +190,7 @@ _RE_ANY = re.compile(r".*")
         (
             register_brpx,
             {
-                "account_code": "a/b 1",
+                "account_id": "a/b 1",
                 "limits": [
                     {
                         "instrumentId": 2877,
@@ -261,11 +261,11 @@ def test_account_function_sends_the_request_of_its_endpoint(  # noqa: PLR0913
     ("fn_call", "dict_kwargs", "str_answer"),
     [
         (fetch_all, {"filters": {"k": "v w"}}, "{}"),
-        (fetch_lmt, {"account_code": "a/b 1"}, "[]"),
-        (fetch_mkta, {"account_code": "a/b 1"}, "{}"),
-        (fetch_spxi, {"account_code": "a/b 1"}, "{}"),
-        (fetch_tmox, {"account_code": "a/b 1"}, "{}"),
-        (fetch_brpx, {"account_code": "a/b 1"}, "{}"),
+        (fetch_lmt, {"account_id": "a/b 1"}, "[]"),
+        (fetch_mkta, {"account_id": "a/b 1"}, "{}"),
+        (fetch_spxi, {"account_id": "a/b 1"}, "{}"),
+        (fetch_tmox, {"account_id": "a/b 1"}, "{}"),
+        (fetch_brpx, {"account_id": "a/b 1"}, "{}"),
     ],
 )
 @responses.activate
@@ -300,17 +300,17 @@ def test_account_query_answered_in_another_shape_raises(
     "fn_call",
     [
         lambda session, str_code: set_mode(
-            session, account_code=str_code, **{"is_protected": True, "is_blocked": False}
+            session, account_id=str_code, **{"is_protected": True, "is_blocked": False}
         ),
-        lambda session, str_code: fetch_lmt(session, account_code=str_code, **{}),
+        lambda session, str_code: fetch_lmt(session, account_id=str_code, **{}),
         lambda session, str_code: register_lmt(
-            session, account_code=str_code, **{"limits": {"sfd": Decimal("10.50"), "sdpCap": 0}}
+            session, account_id=str_code, **{"limits": {"sfd": Decimal("10.50"), "sdpCap": 0}}
         ),
-        lambda session, str_code: delete_lmt(session, account_code=str_code, **{}),
-        lambda session, str_code: fetch_mkta(session, account_code=str_code, **{}),
+        lambda session, str_code: delete_lmt(session, account_id=str_code, **{}),
+        lambda session, str_code: fetch_mkta(session, account_id=str_code, **{}),
         lambda session, str_code: register_mkta(
             session,
-            account_code=str_code,
+            account_id=str_code,
             **{
                 "limits": [
                     {
@@ -326,10 +326,10 @@ def test_account_query_answered_in_another_shape_raises(
                 ]
             },
         ),
-        lambda session, str_code: fetch_spxi(session, account_code=str_code, **{}),
+        lambda session, str_code: fetch_spxi(session, account_id=str_code, **{}),
         lambda session, str_code: register_spxi(
             session,
-            account_code=str_code,
+            account_id=str_code,
             **{
                 "limits": [
                     {
@@ -342,10 +342,10 @@ def test_account_query_answered_in_another_shape_raises(
                 ]
             },
         ),
-        lambda session, str_code: fetch_tmox(session, account_code=str_code, **{}),
+        lambda session, str_code: fetch_tmox(session, account_id=str_code, **{}),
         lambda session, str_code: register_tmox(
             session,
-            account_code=str_code,
+            account_id=str_code,
             **{
                 "limits": [
                     {
@@ -358,10 +358,10 @@ def test_account_query_answered_in_another_shape_raises(
                 ]
             },
         ),
-        lambda session, str_code: fetch_brpx(session, account_code=str_code, **{}),
+        lambda session, str_code: fetch_brpx(session, account_id=str_code, **{}),
         lambda session, str_code: register_brpx(
             session,
-            account_code=str_code,
+            account_id=str_code,
             **{
                 "limits": [
                     {
@@ -397,14 +397,14 @@ def test_account_unsafe_identifier_raises_before_any_call(
 _REFUSED_LIMITS = pytest.mark.parametrize(
     ("fn_call", "dict_kwargs", "limits"),
     [
-        (register_lmt, {"account_code": "a/b 1"}, {}),
-        (register_lmt, {"account_code": "a/b 1"}, {"sfdd": 1}),
-        (register_lmt, {"account_code": "a/b 1"}, {"sfd": 1.5}),
-        (register_lmt, {"account_code": "a/b 1"}, {"sfd": Decimal("NaN")}),
-        (register_mkta, {"account_code": "a/b 1"}, []),
+        (register_lmt, {"account_id": "a/b 1"}, {}),
+        (register_lmt, {"account_id": "a/b 1"}, {"sfdd": 1}),
+        (register_lmt, {"account_id": "a/b 1"}, {"sfd": 1.5}),
+        (register_lmt, {"account_id": "a/b 1"}, {"sfd": Decimal("NaN")}),
+        (register_mkta, {"account_id": "a/b 1"}, []),
         (
             register_mkta,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [
                 {
                     "authorized": 3,
@@ -421,7 +421,7 @@ _REFUSED_LIMITS = pytest.mark.parametrize(
         ),
         (
             register_mkta,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [
                 {
                     "authorized": 3,
@@ -436,7 +436,7 @@ _REFUSED_LIMITS = pytest.mark.parametrize(
         ),
         (
             register_mkta,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [
                 {
                     "authorized": 3,
@@ -452,7 +452,7 @@ _REFUSED_LIMITS = pytest.mark.parametrize(
         ),
         (
             register_mkta,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [
                 {
                     "authorized": 3,
@@ -476,10 +476,10 @@ _REFUSED_LIMITS = pytest.mark.parametrize(
                 },
             ],
         ),
-        (register_spxi, {"account_code": "a/b 1"}, []),
+        (register_spxi, {"account_id": "a/b 1"}, []),
         (
             register_spxi,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [
                 {
                     "instrumentId": 2877,
@@ -493,12 +493,12 @@ _REFUSED_LIMITS = pytest.mark.parametrize(
         ),
         (
             register_spxi,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [{"instrumentId": 2877, "symbol": "XXXX", "spvi": 20, "isRemoved": False}],
         ),
         (
             register_spxi,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [
                 {
                     "instrumentId": 2877,
@@ -511,7 +511,7 @@ _REFUSED_LIMITS = pytest.mark.parametrize(
         ),
         (
             register_spxi,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [
                 {
                     "instrumentId": 2877,
@@ -529,10 +529,10 @@ _REFUSED_LIMITS = pytest.mark.parametrize(
                 },
             ],
         ),
-        (register_tmox, {"account_code": "a/b 1"}, []),
+        (register_tmox, {"account_id": "a/b 1"}, []),
         (
             register_tmox,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [
                 {
                     "instrumentId": 2877,
@@ -546,12 +546,12 @@ _REFUSED_LIMITS = pytest.mark.parametrize(
         ),
         (
             register_tmox,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [{"instrumentId": 2877, "symbol": "XXXX", "tmov": 20, "isRemoved": False}],
         ),
         (
             register_tmox,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [
                 {
                     "instrumentId": 2877,
@@ -564,7 +564,7 @@ _REFUSED_LIMITS = pytest.mark.parametrize(
         ),
         (
             register_tmox,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [
                 {
                     "instrumentId": 2877,
@@ -582,10 +582,10 @@ _REFUSED_LIMITS = pytest.mark.parametrize(
                 },
             ],
         ),
-        (register_brpx, {"account_code": "a/b 1"}, []),
+        (register_brpx, {"account_id": "a/b 1"}, []),
         (
             register_brpx,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [
                 {
                     "instrumentId": 2877,
@@ -599,12 +599,12 @@ _REFUSED_LIMITS = pytest.mark.parametrize(
         ),
         (
             register_brpx,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [{"instrumentId": 2877, "symbol": "XXXX", "brpv": 30, "isRemoved": False}],
         ),
         (
             register_brpx,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [
                 {
                     "instrumentId": 2877,
@@ -617,7 +617,7 @@ _REFUSED_LIMITS = pytest.mark.parametrize(
         ),
         (
             register_brpx,
-            {"account_code": "a/b 1"},
+            {"account_id": "a/b 1"},
             [
                 {
                     "instrumentId": 2877,
@@ -708,4 +708,4 @@ def test_account_set_mode_needs_both_flags_as_bool(
         Flags given.
     """
     with pytest.raises(TypeError, match="is_"):
-        set_mode(line_session, account_code="1", **dict_flags)
+        set_mode(line_session, account_id="1", **dict_flags)
