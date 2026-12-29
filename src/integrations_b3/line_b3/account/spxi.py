@@ -21,15 +21,16 @@ from integrations_b3.line_b3._transport import LineSession, _fetch_list, _quote_
 
 
 @type_checker
-def fetch_spxi(session: LineSession, *, account_code: str | int) -> list[object]:
+def fetch_spxi(session: LineSession, *, account_id: str | int) -> list[object]:
     """Fetch the ``spxi`` limits of an account.
 
     Parameters
     ----------
     session : LineSession
         An open session.
-    account_code : str or int
-        Account (``acctId``).
+    account_id : str or int
+        Internal id of the account in LINE (``accId``), not the account code;
+        the answer of :func:`integrations_b3.line_b3.account.fetch_all` gives it.
 
     Returns
     -------
@@ -52,12 +53,12 @@ def fetch_spxi(session: LineSession, *, account_code: str | int) -> list[object]
     .. [2] B3. *LiNe - Manual Conceitual*, 24/07/2026, section 5.1.1, p. 23.
        https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf
     """
-    return _fetch_list(session, str_path=f"/v1.0/account/{_quote_code(account_code)}/lmt/spxi")
+    return _fetch_list(session, str_path=f"/v1.0/account/{_quote_code(account_id)}/lmt/spxi")
 
 
 @type_checker
 def register_spxi(
-    session: LineSession, *, account_code: str | int, limits: Sequence[SpxiLmt]
+    session: LineSession, *, account_id: str | int, limits: Sequence[SpxiLmt]
 ) -> object:
     """Register, change or remove the ``spxi`` limits of an account.
 
@@ -65,8 +66,9 @@ def register_spxi(
     ----------
     session : LineSession
         An open session.
-    account_code : str or int
-        Account (``acctId``).
+    account_id : str or int
+        Internal id of the account in LINE (``accId``), not the account code;
+        the answer of :func:`integrations_b3.line_b3.account.fetch_all` gives it.
     limits : Sequence[SpxiLmt]
         At least one, each with every field.
 
@@ -100,6 +102,6 @@ def register_spxi(
     return _send(
         session,
         str_method="POST",
-        str_path=f"/v1.0/account/{_quote_code(account_code)}/lmt/spxi",
+        str_path=f"/v1.0/account/{_quote_code(account_id)}/lmt/spxi",
         body=_checked_bodies(limits, cls_body=SpxiLmt),
     )

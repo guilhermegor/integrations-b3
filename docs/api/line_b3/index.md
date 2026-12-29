@@ -142,7 +142,34 @@ outras chamadas, os tokens são mascarados.
 | Métrica de limite bolsa de STD | glossário `stdCap`, corpos `sdpCap` | `sdpCap` | 5, 19 |
 | Descrição do `POST` de `tmox` do operador | chama de SPXI | trata como TMOX | 29 |
 
+## No que este cliente se apoia
+
+O autor não tem hoje um usuário de serviço da B3. Cada chamada foi conferida com o guia v5 e com o
+cliente antigo (`stpstone`), que ele escreveu e usou quando tinha acesso. Uma linha com os dois é a mais
+confiável; nenhuma foi executada por este pacote.
+
+| Assunto | Guia v5 | `stpstone` | O pacote faz |
+|---------|---------|------------|--------------|
+| Endereço de produção | não diz | sim | o do `stpstone` |
+| Cabeçalho `Basic` e token | sim | iguais | os dois passos do guia |
+| Envio do login | campos no corpo | mesmos campos, na URL | no corpo, para a senha não ir na URL |
+| Certificado da B3 | não diz | conferido nas consultas, não no login | sempre conferido |
+| Id da conta e do comitente | "Id da conta", "Id do documento" | id interno, obtido na consulta | `account_id` e `document_id` internos |
+| `spxi` de conta e de comitente | sim | iguais | os do guia |
+| Remover um limite por instrumento | `POST` com `isRemoved` | igual | o do guia |
+| Perfis de risco: lista, entidades, `lmt`, `mkta`, `spxi`, `tmox` | sim | iguais | os do guia |
+| Limites bolsa e mercados autorizados | sim | iguais | os do guia |
+| Códigos de operador | sim | igual | o do guia |
+| Modo protegido ou bloqueado | envia os dois campos | envia um só, com `id` | os dois, como o guia |
+| Perfil de um comitente | não lista | sim | `document.fetch` e `document.set_profile` |
+| `symbol` e `systemEvent` | não lista | sim | os do `stpstone` |
+| Demais chamadas | sim | não tem | só o guia |
+
 ## O que ficou de fora
+
+- `DELETE /v2.0/account/{id}/lmt` com `metric`, do `stpstone`: o guia não lista. Se a B3 ignorasse o
+  parâmetro, a chamada apagaria todos os limites da conta.
+- O histórico de posições na `v2.0`, do `stpstone`: o guia traz a `v1.0`, com outro corpo.
 
 - A atualização dos parâmetros de geração de alertas (seção 5.1, p. 12): o guia lista um `POST` sem
   endereço nem exemplo.

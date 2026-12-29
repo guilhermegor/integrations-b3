@@ -23,7 +23,8 @@ def fetch_all(session: LineSession, *, filters: Mapping[str, str] | None = None)
     session : LineSession
         An open session.
     filters : Mapping[str, str] or None, optional
-        Query string; the keys known are ``participantCode``.
+        Query string. The guide shows ``participantCode``; the ``stpstone`` client also sends
+        ``pnpCode`` with ``accountCode`` or ``documentId``.
 
     Returns
     -------
@@ -47,7 +48,7 @@ def fetch_all(session: LineSession, *, filters: Mapping[str, str] | None = None)
 
 @type_checker
 def set_mode(
-    session: LineSession, *, account_code: str | int, is_protected: bool, is_blocked: bool
+    session: LineSession, *, account_id: str | int, is_protected: bool, is_blocked: bool
 ) -> object:
     """Set the protected and blocked modes of an account.
 
@@ -55,8 +56,9 @@ def set_mode(
     ----------
     session : LineSession
         An open session.
-    account_code : str or int
-        Account (``acctId``).
+    account_id : str or int
+        Internal id of the account in LINE (``accId``), not the account code;
+        the answer of :func:`integrations_b3.line_b3.account.fetch_all` gives it.
     is_protected : bool
         ``isProtected``.
     is_blocked : bool
@@ -88,6 +90,6 @@ def set_mode(
     return _send(
         session,
         str_method="POST",
-        str_path=f"/v1.0/account/{_quote_code(account_code)}",
+        str_path=f"/v1.0/account/{_quote_code(account_id)}",
         body={"isProtected": is_protected, "isBlocked": is_blocked},
     )

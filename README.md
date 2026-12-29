@@ -121,7 +121,7 @@ with open_session(
     category_code=category_code,
     environment="certification",
 ) as session:
-    limits = account.fetch_lmt(session, account_code="123")
+    limits = account.fetch_lmt(session, account_id="123")
 ```
 
 <!-- slug: project-structure -->

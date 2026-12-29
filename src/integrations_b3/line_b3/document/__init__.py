@@ -33,11 +33,13 @@ from integrations_b3.line_b3.document.mkta import (
     register_mkta,
 )
 from integrations_b3.line_b3.document.registration import (
+    fetch,
     fetch_all,
     fetch_all_v2,
     fetch_download,
     fetch_executors,
     set_mode,
+    set_profile,
 )
 from integrations_b3.line_b3.document.spxi import (
     fetch_spxi,
@@ -60,6 +62,7 @@ __all__ = [
     "BrpxLmt",
     "delete_lmt",
     "delete_lmt_v2",
+    "fetch",
     "fetch_all",
     "fetch_all_v2",
     "fetch_brpx",
@@ -84,6 +87,7 @@ __all__ = [
     "register_std",
     "register_tmox",
     "set_mode",
+    "set_profile",
     "SpxiLmt",
     "StdLmt",
     "TmoxLmt",

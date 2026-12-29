@@ -29,7 +29,8 @@ def fetch_brpx(session: LineSession, *, document_id: str | int) -> list[object]:
     session : LineSession
         An open session.
     document_id : str or int
-        Customer document (``docId``).
+        Internal id of the customer in LINE (``docId``), not the CPF or CNPJ;
+        the answer of :func:`integrations_b3.line_b3.document.fetch_all` gives it.
 
     Returns
     -------
@@ -66,7 +67,8 @@ def register_brpx(
     session : LineSession
         An open session.
     document_id : str or int
-        Customer document (``docId``).
+        Internal id of the customer in LINE (``docId``), not the CPF or CNPJ;
+        the answer of :func:`integrations_b3.line_b3.document.fetch_all` gives it.
     limits : Sequence[BrpxLmt]
         At least one, each with every field.
 
