@@ -175,11 +175,12 @@ Importe do módulo de cada sistema: `integrations_b3.margin_simulator`,
 `integrations_b3.errors`.
 Veja a [referência da API](https://guilhermegor.github.io/integrations-b3/latest/api/).
 
-A partir da 1.0.0 o pacote segue o [semver](https://semver.org/lang/pt-BR/): remover ou mudar de
-forma incompatível um nome público exige uma versão MAJOR.
+A partir da 1.0.0 a API pública segue o [semver](https://semver.org/lang/pt-BR/): remover ou mudar de
+forma incompatível um nome público exige uma versão MAJOR. As partes provisórias, listadas abaixo,
+**não** fazem parte dessa API pública.
 
 - **Público:** os nomes no `__all__` da raiz e dos pacotes que as páginas da referência mandam
-  importar, e os erros de `integrations_b3.errors`.
+  importar, menos os provisórios, e os erros de `integrations_b3.errors`.
 - **Fora da garantia:** `_internal/`, nomes que começam com `_`, o caminho dos módulos internos de
   cada pacote (como `line_b3.account.lmt`), os campos das sessões e o conteúdo das respostas do
   LINE, que são devolvidas como a B3 as envia.
