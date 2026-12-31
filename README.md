@@ -181,9 +181,9 @@ forma incompatível um nome público exige uma versão MAJOR. As partes provisó
 
 - **Público:** os nomes no `__all__` da raiz e dos pacotes que as páginas da referência mandam
   importar, menos os provisórios, e os erros de `integrations_b3.errors`.
-- **Fora da garantia:** `_internal/`, nomes que começam com `_`, o caminho dos módulos internos de
-  cada pacote (como `line_b3.account.lmt`), os campos das sessões e o conteúdo das respostas do
-  LINE, que são devolvidas como a B3 as envia.
+- **Fora da garantia:** `_internal/`, nomes que começam com `_` (menos `__version__`, que é
+  público), o caminho dos módulos internos de cada pacote (como `line_b3.account.lmt`), os campos
+  das sessões e o conteúdo das respostas do LINE, que são devolvidas como a B3 as envia.
 - **Provisório:** o simulador de RCF e o LINE 5.0, nunca conferidos com a B3 por este pacote. Uma
   correção neles pode mudar nomes ou comportamento em uma versão MINOR, com aviso nas notas.
 

@@ -1,8 +1,9 @@
 # **Índice de nomes públicos**
 
-Os nomes da primeira tabela podem ser importados direto de `integrations_b3`. Os do simulador de RCF
-vêm de `integrations_b3.rcf_simulator` ([Simulador de RCF](rcf_simulator.md)) e os do LINE vêm do
-subpacote de cada assunto, como `integrations_b3.line_b3.account`.
+Direto de `integrations_b3` vêm só os erros e `__version__`. Os demais nomes da primeira tabela vêm de
+`integrations_b3.margin_simulator` e `integrations_b3.imercado`. Os do simulador de RCF vêm de
+`integrations_b3.rcf_simulator` ([Simulador de RCF](rcf_simulator.md)) e os do LINE vêm do subpacote
+de cada assunto, como `integrations_b3.line_b3.account`.
 
 > **Veja também:** [Visão geral](index.md)
 
@@ -37,6 +38,8 @@ As funções do portal precisam do extra `imercado`, então ficam só em
 
 ## Simulador de RCF
 
+**Provisório**, fora da garantia da 1.x: veja [Referência da API](index.md).
+
 `integrations_b3.rcf_simulator` exporta `open_session`, `RcfSession`, `fetch_reference_data`, `fetch_risk_accounts`,
 `fetch_risk_portfolio`, `start_calculation` e `fetch_calculation`; os tipos `ReferenceData`, `InstrumentGroup`,
 `OtcContractCodes`, `RiskAccount`, `RiskPortfolio`, `RiskPosition`, `Security`, `SecurityGroup`, `Collateral`,
@@ -44,6 +47,8 @@ As funções do portal precisam do extra `imercado`, então ficam só em
 ([página](rcf_simulator.md)).
 
 ## LINE 5.0
+
+**Provisório**, fora da garantia da 1.x: veja [Referência da API](index.md).
 
 `integrations_b3.line_b3` exporta `open_session` e `LineSession` ([sessão](line_b3/index.md)). As funções ficam
 em um subpacote por assunto.
