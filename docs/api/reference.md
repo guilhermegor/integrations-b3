@@ -2,8 +2,9 @@
 
 Direto de `integrations_b3` vêm só os erros e `__version__`. Os demais nomes da primeira tabela vêm de
 `integrations_b3.margin_simulator` e `integrations_b3.imercado`. Os do simulador de RCF vêm de
-`integrations_b3.rcf_simulator` ([Simulador de RCF](rcf_simulator.md)) e os do LINE vêm do subpacote
-de cada assunto, como `integrations_b3.line_b3.account`.
+`integrations_b3.rcf_simulator` ([Simulador de RCF](rcf_simulator.md)). A sessão do LINE vem de
+`integrations_b3.line_b3`, e os demais nomes dele, do subpacote de cada assunto, como
+`integrations_b3.line_b3.account`.
 
 > **Veja também:** [Visão geral](index.md)
 
