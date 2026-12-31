@@ -116,6 +116,9 @@ class _FakePortal:
     def open_context(self, fn_new_context: Callable[[], BrowserContext]) -> BrowserContext:
         """Open a context that never reaches the network.
 
+        A cold Chrome can take more than the few seconds some tests give each step, so a first
+        page loads here, under Playwright's own limit and outside what the tests count.
+
         Parameters
         ----------
         fn_new_context : Callable[[], BrowserContext]
@@ -127,6 +130,10 @@ class _FakePortal:
             The context.
         """
         cls_context = fn_new_context()
+        cls_page = cls_context.new_page()
+        cls_page.route("**/*", lambda cls_route: cls_route.fulfill(content_type="text/html"))
+        cls_page.goto("https://warm-up.invalid/")
+        cls_page.close()
         cls_context.route("**/*", self.answer)
         return cls_context
 
