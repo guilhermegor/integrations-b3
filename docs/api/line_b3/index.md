@@ -7,9 +7,11 @@ Pacote `integrations_b3.line_b3`: cliente da API de controle de risco pré-negoc
     ([LiNe - Manual Conceitual](https://b3.com.br/data/files/28/14/BC/A8/D049F91094DCD8F9AC094EA8/LiNe%20-%20Manual%20Conceitual_3.12.pdf), 24/07/2026, capítulo 6, p. 149). Os dados de auditoria e
     os limites bolsa não saem por ela, segundo o mesmo capítulo.
 
-!!! warning "Nenhuma escrita foi verificada"
+!!! warning "Provisório: leituras e escritas não verificadas"
     O pacote nunca foi executado contra o ambiente de certificação nem contra o de produção. Teste
-    na certificação antes de usar em produção.
+    na certificação antes de usar em produção. Uma correção pode mudar nomes ou comportamento em uma
+    versão MINOR. As fontes de cada parte estão em
+    [No que este cliente se apoia](#no-que-este-cliente-se-apoia).
 
 > **Veja também:** [Siglas](siglas.md) · [Erros](../errors.md)
 
