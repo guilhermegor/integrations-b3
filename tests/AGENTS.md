@@ -341,10 +341,6 @@ floor remained.
 ## Examples in this folder
 
 - `unit/conftest.py` — the `line_session` fixture shared across the unit suite.
-- `unit/test_family_convention_example.py` — the **introspective-convention** pattern: a rule
-  every member of a family must follow gets a test that *discovers* the family from `__all__`
-  and asserts the convention on each member, instead of a doc paragraph and a hand-listed set.
-  Copy it; delete it if this project has no such family.
 
 ## Testing the layers
 
